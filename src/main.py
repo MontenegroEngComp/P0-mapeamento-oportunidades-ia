@@ -44,6 +44,16 @@ def registrar_interacao(entrevista, tipo, pergunta, resposta):
     return True
 
 
+def receber_resposta(pergunta):
+    while True:
+        resposta = input(pergunta + "\n> ").strip()
+
+        if resposta:
+            return resposta
+
+        print("A resposta não pode estar vazia. Tente novamente.")
+
+
 print("=== TESTE DE REGISTRO ===")
 
 registrar_interacao(
