@@ -34,6 +34,10 @@ def analisar_entrevista(historico):
     - Não invente informações.
     - Não confunda uma hipótese com um fato.
     - Se uma informação não estiver clara, use null.
+    - Respostas genéricas ou vagas, como "meu trabalho
+      é complicado" ou "quero que tudo seja mais fácil",
+      não descrevem processo, problema ou objetivo.
+      Nesses casos, use null no campo correspondente.
     - Avalie se processo, problema e objetivo
       estão suficientemente compreendidos.
     - A suficiência não significa que todos os
