@@ -3,6 +3,9 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from analise import analisar_entrevista
+from decisao import decidir_proxima_acao
+
 entrevista = {
     "perguntas_principais": 0,
     "perguntas_esclarecimento": 0,
@@ -124,7 +127,6 @@ perguntas_teste = [
 
 
 def iniciar_entrevista():
-
     load_dotenv()
 
     chave = os.getenv("GEMINI_API_KEY")
@@ -143,21 +145,62 @@ def iniciar_entrevista():
         "consome mais tempo ou gera mais dificuldades?"
     )
 
-    while entrevista["perguntas_principais"] < 3:
+    tipo = "principal"
 
-        if not pode_perguntar(entrevista, "principal"):
+    while True:
+
+        if not pode_perguntar(entrevista, tipo):
+            print("Limite de perguntas atingido.")
             break
 
         resposta = receber_resposta(pergunta)
 
         registrar_interacao(
             entrevista,
-            "principal",
+            tipo,
             pergunta,
             resposta
         )
 
-        if entrevista["perguntas_principais"] >= 3:
+        try:
+            analise = analisar_entrevista(
+                cliente,
+                entrevista["historico"]
+            )
+
+            acao = decidir_proxima_acao(
+                entrevista,
+                analise
+            )
+
+        except Exception:
+            print(
+                "\nNão foi possível analisar a entrevista. "
+                "Tente novamente mais tarde."
+            )
+            break
+
+        print("\nDecisão:", acao)
+
+        if acao == "encerrar":
+            print("\nInformações suficientes para o relatório!")
+            entrevista["status"] = "concluida"
+            break
+
+        if acao == "limite_atingido":
+            print("\nLimite máximo de perguntas atingido.")
+            print("Algumas informações podem estar incompletas.")
+            entrevista["status"] = "incompleta"
+            break
+
+        if acao == "continuar":
+            tipo = "principal"
+
+        elif acao == "esclarecer":
+            tipo = "esclarecimento"
+
+        else:
+            print("Decisão desconhecida.")
             break
 
         try:
@@ -168,17 +211,23 @@ def iniciar_entrevista():
 
         except Exception:
             print(
-                "\nNão foi possível obter a próxima pergunta "
-                "do serviço de IA."
+                "\nNão foi possível gerar a próxima pergunta."
             )
             break
 
-    print("\n=== ENTREVISTA ENCERRADA ===")
+    print("\n=== ENTREVISTA FINALIZADA ===")
 
     print(
-        "Total de perguntas:",
+        "Perguntas principais:",
         entrevista["perguntas_principais"]
     )
+
+    print(
+        "Esclarecimentos:",
+        entrevista["perguntas_esclarecimento"]
+    )
+
+    print("Status:", entrevista["status"])
 
 
 if __name__ == "__main__":
