@@ -66,3 +66,14 @@ for interacao in entrevista["historico"]:
 
 print("\nPerguntas principais:", entrevista["perguntas_principais"])
 print("Esclarecimentos:", entrevista["perguntas_esclarecimento"])
+
+entrevista["perguntas_esclarecimento"] = 4
+
+resultado = registrar_interacao(
+    entrevista,
+    "esclarecimento",
+    "Outra pergunta?",
+    "Outra resposta."
+)
+
+print("Registro autorizado?", resultado)
