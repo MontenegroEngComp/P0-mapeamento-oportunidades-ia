@@ -165,8 +165,9 @@ def completar_lacunas(analise):
 
     if not analise["nivel_organizacional"]:
         niveis_pendentes.append(
-            "Necessidades do departamento ou da empresa "
-            "ainda não foram investigadas."
+            "Dificuldades ou necessidades recorrentes do "
+            "departamento ou da empresa ainda não foram "
+            "investigadas."
         )
 
     if not analise["nivel_individual"]:
@@ -175,8 +176,8 @@ def completar_lacunas(analise):
             "ainda não foi investigada."
         )
 
-    if analise["informacoes_suficientes"]:
-        return niveis_pendentes + analise["lacunas"]
+    if analise["informacoes_suficientes"] and niveis_pendentes:
+        return niveis_pendentes
 
     return analise["lacunas"] + niveis_pendentes
 
