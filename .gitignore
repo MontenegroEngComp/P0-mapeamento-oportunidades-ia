@@ -1,0 +1,15 @@
+# Credenciais e configuracoes locais
+.env
+.env.*
+!.env.example
+
+# Ambiente virtual Python
+.venv/
+venv/
+
+# Arquivos temporarios do Python
+__pycache__/
+*.pyc
+
+# Arquivos locais de desenvolvimento
+.vscode/
