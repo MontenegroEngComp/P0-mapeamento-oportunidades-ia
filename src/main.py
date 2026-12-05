@@ -44,13 +44,25 @@ def registrar_interacao(entrevista, tipo, pergunta, resposta):
     return True
 
 
-print("=== MAPEAMENTO INTELIGENTE DE IA ===")
+print("=== TESTE DE REGISTRO ===")
 
-print("Estado inicial:")
-print(entrevista)
+registrar_interacao(
+    entrevista,
+    "principal",
+    "Qual atividade consome mais tempo?",
+    "Organizar relatórios."
+)
 
-print("Pode fazer pergunta principal?")
-print(pode_perguntar(entrevista, "principal"))
+registrar_interacao(
+    entrevista,
+    "esclarecimento",
+    "Por que essa atividade é demorada?",
+    "Os documentos chegam em formatos diferentes."
+)
 
-print("Pode fazer esclarecimento?")
-print(pode_perguntar(entrevista, "esclarecimento"))
+print("\nHistórico:")
+for interacao in entrevista["historico"]:
+    print(interacao)
+
+print("\nPerguntas principais:", entrevista["perguntas_principais"])
+print("Esclarecimentos:", entrevista["perguntas_esclarecimento"])
