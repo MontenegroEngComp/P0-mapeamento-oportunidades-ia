@@ -32,9 +32,11 @@ def analisar_entrevista(cliente, historico):
       processo, problema e objetivo estiverem presentes
       e coerentes entre si.
     - Um objetivo qualitativo é suficiente.
-    - Métricas, volume, tempo gasto e ferramentas
-      não são obrigatórios. Se faltarem, registre-os
+    - Métricas, volume e tempo gasto não são
+      obrigatórios. Se faltarem, registre-os
       em lacunas sem bloquear a suficiência.
+    - Não registre como lacuna nomes de ferramentas,
+      sistemas, pessoas, clientes ou empresas.
     - A suficiência não significa que todos os
       níveis da organização foram investigados.
     - Não solicite nem reproduza dados sensíveis.
