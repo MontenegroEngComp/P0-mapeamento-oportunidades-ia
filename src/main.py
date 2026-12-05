@@ -54,36 +54,36 @@ def receber_resposta(pergunta):
         print("A resposta não pode estar vazia. Tente novamente.")
 
 
-print("=== TESTE DE REGISTRO ===")
+perguntas_teste = [
+    "Qual atividade da sua rotina consome mais tempo?",
+    "Por que essa atividade é demorada ou difícil?",
+    "Existe algum problema recorrente no seu departamento?"
+]
 
-registrar_interacao(
-    entrevista,
-    "principal",
-    "Qual atividade consome mais tempo?",
-    "Organizar relatórios."
-)
 
-registrar_interacao(
-    entrevista,
-    "esclarecimento",
-    "Por que essa atividade é demorada?",
-    "Os documentos chegam em formatos diferentes."
-)
+print("=== MAPEAMENTO DE OPORTUNIDADES DE IA ===")
+print("Responda às perguntas sem informar dados sensíveis.\n")
+
+for pergunta in perguntas_teste:
+    if not pode_perguntar(entrevista, "principal"):
+        break
+
+    resposta = receber_resposta(pergunta)
+
+    registrar_interacao(
+        entrevista,
+        "principal",
+        pergunta,
+        resposta
+    )
+
+print("\n=== ENTREVISTA FINALIZADA ===")
 
 print("\nHistórico:")
+
 for interacao in entrevista["historico"]:
-    print(interacao)
+    print("\nPergunta:", interacao["pergunta"])
+    print("Resposta:", interacao["resposta"])
 
-print("\nPerguntas principais:", entrevista["perguntas_principais"])
-print("Esclarecimentos:", entrevista["perguntas_esclarecimento"])
-
-entrevista["perguntas_esclarecimento"] = 4
-
-resultado = registrar_interacao(
-    entrevista,
-    "esclarecimento",
-    "Outra pergunta?",
-    "Outra resposta."
-)
-
-print("Registro autorizado?", resultado)
+print("\nTotal de perguntas principais:",
+      entrevista["perguntas_principais"])
