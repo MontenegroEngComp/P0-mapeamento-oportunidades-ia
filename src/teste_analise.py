@@ -40,6 +40,13 @@ def analisar_entrevista(historico):
       Nesses casos, use null no campo correspondente.
     - Avalie se processo, problema e objetivo
       estão suficientemente compreendidos.
+    - Considere as informações suficientes quando
+      processo, problema e objetivo estiverem presentes
+      e coerentes entre si.
+    - Um objetivo qualitativo é suficiente.
+    - Métricas, volume, tempo gasto e ferramentas
+      não são obrigatórios. Se faltarem, registre-os
+      em lacunas sem bloquear a suficiência.
     - A suficiência não significa que todos os
       níveis da organização foram investigados.
     - Não solicite nem reproduza dados sensíveis.
