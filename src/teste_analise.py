@@ -109,3 +109,39 @@ def analisar_entrevista(historico):
         raise ValueError("As lacunas devem ser textos.")
 
     return analise
+
+
+historico_teste = [
+    {
+        "pergunta": "Qual atividade consome mais tempo?",
+        "resposta": (
+            "Toda semana preparo relatórios usando "
+            "informações de vários documentos."
+        )
+    },
+    {
+        "pergunta": "Por que essa atividade é demorada?",
+        "resposta": (
+            "Os documentos chegam em formatos diferentes "
+            "e preciso reorganizar o conteúdo manualmente."
+        )
+    },
+    {
+        "pergunta": "O que você gostaria de melhorar?",
+        "resposta": "Gostaria de reduzir esse trabalho manual."
+    }
+]
+
+if __name__ == "__main__":
+    try:
+        resultado = analisar_entrevista(historico_teste)
+
+        print("=== ANÁLISE DA ENTREVISTA ===")
+        print(json.dumps(
+            resultado,
+            indent=4,
+            ensure_ascii=False
+        ))
+
+    except Exception:
+        print("Não foi possível analisar a entrevista.")
