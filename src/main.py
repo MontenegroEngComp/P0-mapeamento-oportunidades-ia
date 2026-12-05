@@ -83,11 +83,16 @@ def gerar_pergunta(cliente, historico, lacunas=None):
     Regras:
     - Faça exatamente UMA pergunta por resposta.
     - Investigue apenas UM aspecto por pergunta.
+    - Não combine duas perguntas usando "e", "ou"
+      ou expressões semelhantes.
+    - Prefira perguntas curtas.
     - Considere todo o histórico da entrevista.
     - Não repita perguntas já respondidas.
     - Aprofunde respostas vagas.
     - Investigue processos, não pessoas.
     - Não solicite informações sensíveis.
+    - Não pergunte nomes de pessoas, clientes,
+      empresas, sistemas internos ou ferramentas.
     - Não invente informações.
     - Use linguagem clara e objetiva.
     - Responda somente com a próxima pergunta.
@@ -127,11 +132,25 @@ def gerar_pergunta(cliente, historico, lacunas=None):
     return resposta.text.strip()
 
 
-perguntas_teste = [
-    "Qual atividade da sua rotina consome mais tempo?",
-    "Por que essa atividade é demorada ou difícil?",
-    "Existe algum problema recorrente no seu departamento?"
-]
+def completar_lacunas(analise):
+    niveis_pendentes = []
+
+    if not analise["nivel_organizacional"]:
+        niveis_pendentes.append(
+            "Necessidades do departamento ou da empresa "
+            "ainda não foram investigadas."
+        )
+
+    if not analise["nivel_individual"]:
+        niveis_pendentes.append(
+            "A rotina individual da pessoa entrevistada "
+            "ainda não foi investigada."
+        )
+
+    if analise["informacoes_suficientes"]:
+        return niveis_pendentes + analise["lacunas"]
+
+    return analise["lacunas"] + niveis_pendentes
 
 
 def iniciar_entrevista():
@@ -159,6 +178,7 @@ def iniciar_entrevista():
 
         if not pode_perguntar(entrevista, tipo):
             print("Limite de perguntas atingido.")
+            entrevista["status"] = "incompleta"
             break
 
         resposta = receber_resposta(pergunta)
@@ -186,6 +206,7 @@ def iniciar_entrevista():
                 "\nNão foi possível analisar a entrevista. "
                 "Tente novamente mais tarde."
             )
+            entrevista["status"] = "interrompida"
             break
 
         print("\nDecisão:", acao)
@@ -209,19 +230,21 @@ def iniciar_entrevista():
 
         else:
             print("Decisão desconhecida.")
+            entrevista["status"] = "interrompida"
             break
 
         try:
             pergunta = gerar_pergunta(
                 cliente,
                 entrevista["historico"],
-                analise["lacunas"]
+                completar_lacunas(analise)
             )
 
         except Exception:
             print(
                 "\nNão foi possível gerar a próxima pergunta."
             )
+            entrevista["status"] = "interrompida"
             break
 
     print("\n=== ENTREVISTA FINALIZADA ===")
