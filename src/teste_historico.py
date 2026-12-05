@@ -31,6 +31,16 @@ Regras:
 
 O objetivo é compreender processos, dificuldades
 e melhorias desejadas.
+
+REGRAS PARA FORMULAR PERGUNTAS:
+
+- Faça exatamente UMA pergunta por resposta.
+- Cada pergunta deve investigar apenas UM aspecto.
+- Não combine duas perguntas usando "e", "ou" ou expressões semelhantes.
+- Prefira perguntas curtas e objetivas.
+- Não investigue informações que já foram esclarecidas.
+- Priorize a lacuna mais importante para compreender a necessidade.
+- Não solicite dados sensíveis ou identificáveis.
 """
 
 historico = [
