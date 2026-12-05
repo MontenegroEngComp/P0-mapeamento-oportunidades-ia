@@ -114,7 +114,7 @@ def gerar_pergunta(cliente, historico, lacunas=None):
         + "\nInformações ainda necessárias:\n"
         + texto_lacunas
         + "\nFormule uma única pergunta sobre "
-          "a lacuna mais importante."
+          "a primeira informação da lista acima."
     )
 
     resposta = cliente.models.generate_content(
@@ -130,6 +130,34 @@ def gerar_pergunta(cliente, historico, lacunas=None):
         raise ValueError("O modelo retornou uma resposta vazia.")
 
     return resposta.text.strip()
+
+
+PERGUNTAS_ROTEIRO = [
+    "Em que parte dessa tarefa ocorrem atrasos, "
+    "retrabalho ou erros?",
+    "Que mudança mostraria que esse processo melhorou?",
+    "Que processo compartilhado no seu departamento "
+    "enfrenta uma dificuldade recorrente?",
+    "Onde o trabalho passa entre áreas e se perde "
+    "tempo ou informação?"
+]
+
+
+def pergunta_repetida(pergunta, historico):
+    texto = pergunta.strip().lower()
+
+    return any(
+        interacao["pergunta"].strip().lower() == texto
+        for interacao in historico
+    )
+
+
+def pergunta_do_roteiro(historico):
+    for pergunta in PERGUNTAS_ROTEIRO:
+        if not pergunta_repetida(pergunta, historico):
+            return pergunta
+
+    return None
 
 
 def completar_lacunas(analise):
@@ -246,6 +274,14 @@ def iniciar_entrevista():
             )
             entrevista["status"] = "interrompida"
             break
+
+        if pergunta_repetida(pergunta, entrevista["historico"]):
+            pergunta = pergunta_do_roteiro(entrevista["historico"])
+
+            if pergunta is None:
+                print("\nNão há novas perguntas pertinentes.")
+                entrevista["status"] = "incompleta"
+                break
 
     print("\n=== ENTREVISTA FINALIZADA ===")
 
