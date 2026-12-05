@@ -72,7 +72,7 @@ def preparar_historico(historico):
     return texto
 
 
-def gerar_pergunta(cliente, historico):
+def gerar_pergunta(cliente, historico, lacunas=None):
 
     instrucoes = """
     Você é um entrevistador especializado em mapear
@@ -98,10 +98,18 @@ def gerar_pergunta(cliente, historico):
 
     texto_historico = preparar_historico(historico)
 
+    if lacunas is None:
+        lacunas = []
+
+    texto_lacunas = "\n".join(lacunas)
+
     solicitacao = (
         "Histórico da entrevista:\n\n"
         + texto_historico
-        + "\nFormule a próxima pergunta mais relevante."
+        + "\nInformações ainda necessárias:\n"
+        + texto_lacunas
+        + "\nFormule uma única pergunta sobre "
+          "a lacuna mais importante."
     )
 
     resposta = cliente.models.generate_content(
@@ -206,7 +214,8 @@ def iniciar_entrevista():
         try:
             pergunta = gerar_pergunta(
                 cliente,
-                entrevista["historico"]
+                entrevista["historico"],
+                analise["lacunas"]
             )
 
         except Exception:
