@@ -24,6 +24,26 @@ def pode_perguntar(entrevista, tipo):
     return False
 
 
+def registrar_interacao(entrevista, tipo, pergunta, resposta):
+    if not pode_perguntar(entrevista, tipo):
+        print("Limite de perguntas atingido ou entrevista encerrada.")
+        return False
+
+    entrevista["historico"].append({
+        "tipo": tipo,
+        "pergunta": pergunta,
+        "resposta": resposta
+    })
+
+    if tipo == "principal":
+        entrevista["perguntas_principais"] += 1
+
+    elif tipo == "esclarecimento":
+        entrevista["perguntas_esclarecimento"] += 1
+
+    return True
+
+
 print("=== MAPEAMENTO INTELIGENTE DE IA ===")
 
 print("Estado inicial:")
