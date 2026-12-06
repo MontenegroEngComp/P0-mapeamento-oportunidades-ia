@@ -55,6 +55,9 @@ def classificar_erro(erro):
         return "Falha ou demora na conexão com o serviço."
 
     if isinstance(erro, (ValueError, KeyError, TypeError)):
-        return "A resposta recebida contém dados inválidos."
+        return (
+            "O serviço de IA devolveu uma resposta vazia "
+            "ou em formato inesperado."
+        )
 
     return "Ocorreu um erro inesperado na aplicação."
