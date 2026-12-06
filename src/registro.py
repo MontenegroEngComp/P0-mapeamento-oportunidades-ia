@@ -78,6 +78,9 @@ def registrar_falha(etapa, erro):
     if isinstance(codigo, int):
         dados["codigo"] = codigo
 
+    if isinstance(erro, ValueError):
+        dados["motivo"] = "_".join(str(erro).split())[:80]
+
     try:
         obter_registrador().error(
             montar_mensagem("falha", dados)

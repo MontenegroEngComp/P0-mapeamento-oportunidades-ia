@@ -266,21 +266,21 @@ falhas = [
     ),
     (
         "Resposta vazia",
-        [""],
+        ["", ""],
         "O serviço de IA devolveu uma resposta vazia ou em formato inesperado.",
-        1
+        2
     ),
     (
         "Formato inesperado",
-        ["isto não é um JSON"],
+        ["isto não é um JSON", "isto não é um JSON"],
         "O serviço de IA devolveu uma resposta vazia ou em formato inesperado.",
-        1
+        2
     ),
     (
         "Campos ausentes na resposta",
-        ['{"processo": "Consolidação"}'],
+        ['{"processo": "Consolidação"}', '{"processo": "Consolidação"}'],
         "O serviço de IA devolveu uma resposta vazia ou em formato inesperado.",
-        1
+        2
     )
 ]
 
@@ -297,8 +297,26 @@ for titulo, roteiro, mensagem, chamadas_esperadas in falhas:
 
 
 saida, chamadas = executar(
+    [RESPOSTA_FICTICIA, "s"],
+    ["isto não é um JSON", ANALISE_SUFICIENTE, RELATORIO]
+)
+
+conferir(
+    "Formato inesperado corrigido na segunda tentativa",
+    saida,
+    "A IA devolveu uma resposta em formato inesperado."
+)
+assert "Entrevista concluída." in saida
+assert len(chamadas) == 3
+
+
+saida, chamadas = executar(
     [RESPOSTA_FICTICIA],
-    [ANALISE_SUFICIENTE, '{"oportunidades": "nenhuma"}']
+    [
+        ANALISE_SUFICIENTE,
+        '{"oportunidades": "nenhuma"}',
+        '{"oportunidades": "nenhuma"}'
+    ]
 )
 
 conferir(

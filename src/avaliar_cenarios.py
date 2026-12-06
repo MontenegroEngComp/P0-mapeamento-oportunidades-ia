@@ -20,7 +20,7 @@ from configuracao import modelo_configurado
 PASTA_AVALIACAO = armazenamento.PASTA_PROJETO / "avaliacao"
 ARQUIVO_CENARIOS = PASTA_AVALIACAO / "cenarios.json"
 PASTA_RESULTADOS = PASTA_AVALIACAO / "resultados"
-PAUSA_ENTRE_CENARIOS = 8
+PAUSA_ENTRE_CENARIOS = 30
 
 
 def isolar_dados():
@@ -46,7 +46,29 @@ def reiniciar_entrevista():
     })
 
 
+def ler_registro():
+    if not registro.ARQUIVO_REGISTRO.exists():
+        return ""
+
+    return registro.ARQUIVO_REGISTRO.read_text(encoding="utf-8")
+
+
+def motivos_de_falha(texto):
+    motivos = []
+
+    for linha in texto.splitlines():
+        if " falha " in linha:
+            campos = linha.split(" falha ", 1)[1].split()
+            motivos.append(
+                " ".join(c for c in campos if not c.startswith("sessao="))
+            )
+
+    return motivos
+
+
 def executar_cenario(cenario):
+    registro_anterior = len(ler_registro())
+
     checkpoint.excluir_checkpoint()
     reiniciar_entrevista()
 
@@ -113,6 +135,7 @@ def executar_cenario(cenario):
         main.gerar_relatorio = gerar_original
 
     texto = saida.getvalue()
+    motivos = motivos_de_falha(ler_registro()[registro_anterior:])
 
     return {
         "id": cenario["id"],
@@ -128,7 +151,9 @@ def executar_cenario(cenario):
             "Falha durante a análise." in texto
             or "Falha ao gerar a próxima pergunta." in texto
             or "Não foi possível gerar o relatório." in texto
+            or bool(motivos)
         ),
+        "motivos": motivos,
         "relatorio": relatorios[-1] if relatorios else None,
         "segundos": round(time.time() - inicio, 1)
     }
@@ -149,6 +174,12 @@ def montar_documento(resultados):
     )
     linhas.append("|---|---|---|---|---|---|---|---|---|")
 
+    def descrever_falha(r):
+        if r["motivos"]:
+            return "; ".join(r["motivos"])
+
+        return "sim" if r["falha"] else "não"
+
     for r in resultados:
         oportunidades = (
             len(r["relatorio"]["oportunidades"])
@@ -159,7 +190,7 @@ def montar_documento(resultados):
             f"| {r['id']} | {r['principais']} | {r['esclarecimentos']} | "
             f"{r['status']} | {oportunidades} | {r['recusas_da_triagem']} | "
             f"{'sim' if r['retomada'] else 'não'} | "
-            f"{'sim' if r['falha'] else 'não'} | {r['segundos']} |"
+            f"{descrever_falha(r)} | {r['segundos']} |"
         )
 
     linhas.append("")
@@ -225,7 +256,10 @@ def principal():
             "  status:", resultado["status"],
             "| perguntas:", resultado["principais"],
             "+", resultado["esclarecimentos"],
-            "| falha:", "sim" if resultado["falha"] else "não"
+            "| falha:",
+            "; ".join(resultado["motivos"]) or (
+                "sim" if resultado["falha"] else "não"
+            )
         )
 
         if numero < len(cenarios):

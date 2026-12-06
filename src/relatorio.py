@@ -30,6 +30,27 @@ CAMPOS_LISTA = (
 
 ESCOPOS = {"individual", "departamental", "transversal"}
 
+LISTA_DE_TEXTOS = {"type": "ARRAY", "items": {"type": "STRING"}}
+
+ESQUEMA_RELATORIO = {
+    "type": "OBJECT",
+    "properties": {
+        "oportunidades": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    **{campo: {"type": "STRING"} for campo in CAMPOS_TEXTO},
+                    **{campo: LISTA_DE_TEXTOS for campo in CAMPOS_LISTA}
+                },
+                "required": list(CAMPOS_TEXTO + CAMPOS_LISTA)
+            }
+        },
+        "limitacoes": LISTA_DE_TEXTOS
+    },
+    "required": ["oportunidades", "limitacoes"]
+}
+
 
 def validar_relatorio(relatorio):
     if not isinstance(relatorio, dict):
@@ -141,6 +162,7 @@ def gerar_relatorio(cliente, historico):
         config=types.GenerateContentConfig(
             system_instruction=instrucoes,
             response_mime_type="application/json",
+            response_schema=ESQUEMA_RELATORIO,
             **opcoes_de_geracao(0.2)
         )
     )

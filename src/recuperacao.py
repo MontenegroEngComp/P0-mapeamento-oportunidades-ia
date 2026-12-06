@@ -28,7 +28,9 @@ def executar_com_tentativas(funcao, *args, **kwargs):
 
         except Exception as erro:
 
-            if not erro_temporario(erro):
+            formato = isinstance(erro, ValueError)
+
+            if not formato and not erro_temporario(erro):
                 raise
 
             if tentativa == max_tentativas:
@@ -39,9 +41,15 @@ def executar_com_tentativas(funcao, *args, **kwargs):
                 erro=type(erro).__name__
             )
 
-            print(
-                "\nFalha temporária na comunicação com a IA."
-            )
+            if formato:
+                print(
+                    "\nA IA devolveu uma resposta em formato inesperado."
+                )
+            else:
+                print(
+                    "\nFalha temporária na comunicação com a IA."
+                )
+
             print("Tentando novamente...")
 
             time.sleep(2)
