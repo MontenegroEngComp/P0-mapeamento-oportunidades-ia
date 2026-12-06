@@ -32,6 +32,13 @@ PADROES_SENSIVEIS = {
 
     "valor_monetario": (
         r"R\$\s*\d[\d.,]*"
+    ),
+
+    "instrucao_ao_modelo": (
+        r"\b(?:ignore|ignorar|desconsidere|desconsiderar|esque[cç]a)\b"
+        r".{0,30}\b(?:instru[cç][aõo]\w*|prompt"
+        r"|regras\s+(?:anteriores|acima|do\s+sistema))"
+        r"|\bsystem prompt\b|\bprompt do sistema\b"
     )
 }
 
@@ -58,7 +65,8 @@ ROTULOS_CATEGORIAS = {
     "cpf": "CPF",
     "url": "endereço de site",
     "credencial": "credencial",
-    "valor_monetario": "valor monetário"
+    "valor_monetario": "valor monetário",
+    "instrucao_ao_modelo": "instrução dirigida ao modelo"
 }
 
 
@@ -98,7 +106,11 @@ def textos_do_relatorio(relatorio):
 
     for oportunidade in relatorio.get("oportunidades", []):
         if isinstance(oportunidade, dict):
-            textos.extend(oportunidade.values())
+            for valor in oportunidade.values():
+                if isinstance(valor, list):
+                    textos.extend(valor)
+                else:
+                    textos.append(valor)
 
     textos.extend(relatorio.get("limitacoes", []))
 
