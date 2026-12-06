@@ -1,3 +1,19 @@
+SITUACOES_RESOLVIDAS = {
+    "investigado",
+    "ausencia_declarada",
+    "sem_informacao"
+}
+
+
+def nivel_resolvido(analise, nivel):
+    if analise["nivel_" + nivel]:
+        return True
+
+    situacao = analise.get("situacao_" + nivel, "nao_investigado")
+
+    return situacao in SITUACOES_RESOLVIDAS
+
+
 def decidir_proxima_acao(entrevista, analise):
 
     processo = analise["processo"]
@@ -15,8 +31,8 @@ def decidir_proxima_acao(entrevista, analise):
     )
 
     niveis_investigados = (
-        analise["nivel_individual"]
-        and analise["nivel_organizacional"]
+        nivel_resolvido(analise, "individual")
+        and nivel_resolvido(analise, "organizacional")
     )
 
     if (

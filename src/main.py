@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types
 
 from analise import analisar_entrevista
-from decisao import decidir_proxima_acao
+from decisao import decidir_proxima_acao, nivel_resolvido
 
 entrevista = {
     "perguntas_principais": 0,
@@ -163,14 +163,14 @@ def pergunta_do_roteiro(historico):
 def completar_lacunas(analise):
     niveis_pendentes = []
 
-    if not analise["nivel_organizacional"]:
+    if not nivel_resolvido(analise, "organizacional"):
         niveis_pendentes.append(
             "Dificuldades ou necessidades recorrentes do "
             "departamento ou da empresa ainda não foram "
             "investigadas."
         )
 
-    if not analise["nivel_individual"]:
+    if not nivel_resolvido(analise, "individual"):
         niveis_pendentes.append(
             "A rotina individual da pessoa entrevistada "
             "ainda não foi investigada."
@@ -180,6 +180,24 @@ def completar_lacunas(analise):
         return niveis_pendentes
 
     return analise["lacunas"] + niveis_pendentes
+
+
+def avisar_niveis_sem_achado(analise):
+    nomes = {
+        "individual": "rotina individual",
+        "organizacional": "departamento ou empresa"
+    }
+
+    descricoes = {
+        "ausencia_declarada": "a pessoa informou que não há dificuldades",
+        "sem_informacao": "a pessoa não soube informar"
+    }
+
+    for nivel, nome in nomes.items():
+        situacao = analise.get("situacao_" + nivel)
+
+        if situacao in descricoes:
+            print(f"Cobertura parcial em {nome}: {descricoes[situacao]}.")
 
 
 def iniciar_entrevista():
@@ -242,6 +260,7 @@ def iniciar_entrevista():
 
         if acao == "encerrar":
             print("\nInformações suficientes para o relatório!")
+            avisar_niveis_sem_achado(analise)
             entrevista["status"] = "concluida"
             break
 

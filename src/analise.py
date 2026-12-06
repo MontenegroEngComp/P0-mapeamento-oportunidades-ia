@@ -2,6 +2,12 @@ import json
 
 from google.genai import types
 
+SITUACOES_NIVEL = {
+    "investigado",
+    "ausencia_declarada",
+    "sem_informacao",
+    "nao_investigado"
+}
 
 def analisar_entrevista(cliente, historico):
 
@@ -16,6 +22,7 @@ def analisar_entrevista(cliente, historico):
     4. Informações que ainda estão faltando.
     5. Se a rotina individual foi investigada.
     6. Se o departamento ou empresa foi investigado.
+    7. A situação de cada nível na entrevista.
 
     REGRAS:
     - Utilize somente informações do histórico.
@@ -39,12 +46,25 @@ def analisar_entrevista(cliente, historico):
       sistemas, pessoas, clientes ou empresas.
     - A suficiência não significa que todos os
       níveis da organização foram investigados.
+    - Para cada nível, informe a situação:
+      "investigado" quando houver informação concreta;
+      "ausencia_declarada" quando a pessoa afirmar que
+      não há dificuldade naquele nível;
+      "sem_informacao" quando a pessoa foi perguntada
+      sobre aquele nível e disse que não sabe;
+      "nao_investigado" quando ainda não houve pergunta
+      ou resposta sobre aquele nível.
+    - "sem_informacao" não significa que não existam
+      oportunidades naquele nível.
+    - Use nivel_individual e nivel_organizacional como
+      true somente quando a situação for "investigado".
     - Não solicite nem reproduza dados sensíveis.
     - Generalize referências identificáveis.
     - Retorne um objeto JSON com os campos:
       processo, problema, objetivo,
       informacoes_suficientes, lacunas,
-      nivel_individual e nivel_organizacional.
+      nivel_individual, nivel_organizacional,
+      situacao_individual e situacao_organizacional.
 
     Tipos esperados:
     processo, problema, objetivo: texto ou null
@@ -52,6 +72,9 @@ def analisar_entrevista(cliente, historico):
     lacunas: lista de textos
     nivel_individual: booleano
     nivel_organizacional: booleano
+    situacao_individual, situacao_organizacional:
+    "investigado", "ausencia_declarada",
+    "sem_informacao" ou "nao_investigado"
     """
 
     resposta = cliente.models.generate_content(
@@ -79,7 +102,9 @@ def analisar_entrevista(cliente, historico):
         "informacoes_suficientes",
         "lacunas",
         "nivel_individual",
-        "nivel_organizacional"
+        "nivel_organizacional",
+        "situacao_individual",
+        "situacao_organizacional"
     }
 
     if not isinstance(analise, dict):
@@ -108,5 +133,13 @@ def analisar_entrevista(cliente, historico):
         isinstance(item, str) for item in analise["lacunas"]
     ):
         raise ValueError("As lacunas devem ser textos.")
+
+    for nivel in ("individual", "organizacional"):
+        situacao = analise["situacao_" + nivel]
+
+        if situacao not in SITUACOES_NIVEL:
+            raise ValueError(f"Situação inválida: {nivel}")
+
+        analise["nivel_" + nivel] = situacao == "investigado"
 
     return analise
