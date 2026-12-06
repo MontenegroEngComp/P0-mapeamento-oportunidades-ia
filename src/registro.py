@@ -1,11 +1,22 @@
 import logging
-from pathlib import Path
+from logging.handlers import RotatingFileHandler
+
+import armazenamento
 
 
-PASTA_PROJETO = Path(__file__).resolve().parent.parent
-ARQUIVO_REGISTRO = PASTA_PROJETO / "logs" / "execucao.log"
+ARQUIVO_REGISTRO = armazenamento.PASTA_REGISTROS / "execucao.log"
 
 NOME_REGISTRADOR = "mapeamento"
+TAMANHO_MAXIMO = 1_000_000
+ARQUIVOS_ANTIGOS = 3
+
+sessao_atual = "-"
+
+
+def definir_sessao(identificador):
+    global sessao_atual
+
+    sessao_atual = identificador
 
 
 def obter_registrador():
@@ -17,8 +28,10 @@ def obter_registrador():
             exist_ok=True
         )
 
-        manipulador = logging.FileHandler(
+        manipulador = RotatingFileHandler(
             ARQUIVO_REGISTRO,
+            maxBytes=TAMANHO_MAXIMO,
+            backupCount=ARQUIVOS_ANTIGOS,
             encoding="utf-8"
         )
 
@@ -36,7 +49,7 @@ def obter_registrador():
 
 
 def montar_mensagem(evento, dados):
-    partes = [evento]
+    partes = [evento, f"sessao={sessao_atual}"]
 
     for nome, valor in dados.items():
         partes.append(f"{nome}={valor}")

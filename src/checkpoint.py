@@ -1,10 +1,10 @@
 import json
 import os
-from pathlib import Path
+
+import armazenamento
 
 
-PASTA_PROJETO = Path(__file__).resolve().parent.parent
-ARQUIVO_CHECKPOINT = PASTA_PROJETO / "checkpoints" / "entrevista.json"
+ARQUIVO_CHECKPOINT = armazenamento.PASTA_CHECKPOINTS / "entrevista.json"
 
 
 def salvar_checkpoint(

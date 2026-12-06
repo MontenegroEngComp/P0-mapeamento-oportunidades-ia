@@ -19,3 +19,7 @@ checkpoints/
 
 # Registros locais de execucao
 logs/
+
+# Relatorios exportados e dados locais
+relatorios/
+dados/
