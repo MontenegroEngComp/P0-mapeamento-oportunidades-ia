@@ -11,12 +11,14 @@ from google.genai import errors
 import checkpoint
 import configuracao
 import recuperacao
+import registro
 import main
 
 
 PASTA_TEMPORARIA = Path(tempfile.mkdtemp())
 
 checkpoint.ARQUIVO_CHECKPOINT = PASTA_TEMPORARIA / "entrevista.json"
+registro.ARQUIVO_REGISTRO = PASTA_TEMPORARIA / "execucao.log"
 configuracao.load_dotenv = lambda: None
 recuperacao.time.sleep = lambda segundos: None
 
@@ -62,9 +64,13 @@ class ModelosSimulados:
     def __init__(self, roteiro):
         self.roteiro = list(roteiro)
         self.chamadas = []
+        self.modelos = []
+        self.configuracoes = []
 
     def generate_content(self, model, contents, config):
         self.chamadas.append(contents)
+        self.modelos.append(model)
+        self.configuracoes.append(config)
 
         item = self.roteiro.pop(0)
 
@@ -91,7 +97,24 @@ def erro_da_api(codigo, mensagem):
     )
 
 
-def executar(entradas, roteiro, chave="chave-ficticia"):
+VARIAVEIS_OPCIONAIS = (
+    "GEMINI_MODELO",
+    "GEMINI_MAX_TOKENS",
+    "GEMINI_TEMPERATURA",
+    "GEMINI_TIMEOUT_SEGUNDOS"
+)
+
+ultimo_cliente = None
+
+
+def executar(entradas, roteiro, chave="chave-ficticia", ambiente=None):
+    global ultimo_cliente
+
+    for nome in VARIAVEIS_OPCIONAIS:
+        os.environ.pop(nome, None)
+
+    os.environ.update(ambiente or {})
+
     checkpoint.excluir_checkpoint()
 
     main.entrevista.clear()
@@ -110,6 +133,7 @@ def executar(entradas, roteiro, chave="chave-ficticia"):
     os.environ["GEMINI_API_KEY"] = chave
 
     cliente = ClienteSimulado(roteiro)
+    ultimo_cliente = cliente
     main.criar_cliente = lambda configuracao: cliente
 
     fila = list(entradas)
@@ -274,6 +298,87 @@ conferir(
 )
 assert "=== MAPEAMENTO DE OPORTUNIDADES DE IA ===" not in saida
 assert estado_salvo() == ("gerando_relatorio", 1, 1)
+
+
+saida, chamadas = executar(
+    [RESPOSTA_FICTICIA],
+    [],
+    ambiente={"GEMINI_MAX_TOKENS": "muitos"}
+)
+
+conferir(
+    "Configuração inválida",
+    saida,
+    "GEMINI_MAX_TOKENS deve ser um número inteiro maior que zero."
+)
+assert chamadas == []
+assert estado_salvo() is None
+
+
+saida, chamadas = executar(
+    [RESPOSTA_FICTICIA],
+    [ANALISE_SUFICIENTE, RELATORIO],
+    ambiente={
+        "GEMINI_MODELO": "modelo-ficticio",
+        "GEMINI_MAX_TOKENS": "512",
+        "GEMINI_TEMPERATURA": "0.7"
+    }
+)
+
+conferir(
+    "Parâmetros ajustados pelo ambiente chegam à solicitação",
+    saida,
+    "Relatório apresentado com sucesso."
+)
+assert ultimo_cliente.models.modelos == ["modelo-ficticio"] * 2
+assert all(
+    opcoes.max_output_tokens == 512 and opcoes.temperature == 0.7
+    for opcoes in ultimo_cliente.models.configuracoes
+)
+
+
+DADO_FICTICIO = "exemplo@dominio.com"
+
+saida, chamadas = executar(
+    ["O contato é " + DADO_FICTICIO, RESPOSTA_FICTICIA],
+    [ANALISE_SUFICIENTE, RELATORIO],
+    chave="chave-ficticia-secreta"
+)
+
+conferir(
+    "Resposta recusada pela triagem e reformulada",
+    saida,
+    "Possíveis dados sensíveis: e-mail"
+)
+assert len(chamadas) == 2
+assert all(DADO_FICTICIO not in chamada for chamada in chamadas)
+assert "Relatório apresentado com sucesso." in saida
+
+
+registros = registro.ARQUIVO_REGISTRO.read_text(encoding="utf-8")
+
+for evento in (
+    "inicio",
+    "resposta_recusada categorias=email",
+    "resposta_registrada",
+    "analise_concluida decisao=encerrar",
+    "relatorio_apresentado oportunidades=1",
+    "nova_tentativa erro=APIError",
+    "falha etapa=analise erro=APIError codigo=503",
+    "configuracao_invalida"
+):
+    assert evento in registros, evento
+
+for proibido in (
+    "chave-ficticia",
+    DADO_FICTICIO,
+    RESPOSTA_FICTICIA,
+    "Consolidação"
+):
+    assert proibido not in registros, proibido
+
+print("\nRegistros de execução")
+print("Eventos gravados sem chave, respostas ou conteúdo do relatório.")
 
 
 checkpoint.excluir_checkpoint()
