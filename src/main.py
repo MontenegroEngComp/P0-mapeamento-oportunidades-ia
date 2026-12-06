@@ -10,6 +10,11 @@ from relatorio import gerar_relatorio
 from formatacao import formatar_relatorio
 from recuperacao import executar_com_tentativas
 from tratamento_erros import classificar_erro
+from checkpoint import (
+    salvar_checkpoint,
+    carregar_checkpoint,
+    excluir_checkpoint
+)
 
 entrevista = {
     "perguntas_principais": 0,
@@ -246,6 +251,30 @@ def identificar_comando(texto):
     return None
 
 
+def processar_ultima_resposta(cliente):
+    analise = executar_com_tentativas(
+        analisar_entrevista,
+        cliente,
+        entrevista["historico"]
+    )
+
+    acao = decidir_proxima_acao(
+        entrevista,
+        analise
+    )
+
+    return acao, analise
+
+
+def preparar_relatorio(status):
+    entrevista["status"] = status
+
+    salvar_checkpoint(
+        entrevista,
+        fase="gerando_relatorio"
+    )
+
+
 def iniciar_entrevista():
     load_dotenv()
 
@@ -257,13 +286,9 @@ def iniciar_entrevista():
 
     cliente = genai.Client(api_key=chave)
 
-    print("=== MAPEAMENTO INTELIGENTE DE IA ===")
-    print("Não informe dados pessoais ou confidenciais.\n")
-
-    print(
-        "Digite 'gerar relatório' a qualquer momento "
-        "para solicitar o encerramento da entrevista.\n"
-    )
+    print("\n=== MAPEAMENTO INTELIGENTE DE IA ===")
+    print("Não informe dados pessoais ou confidenciais.")
+    print("Digite 'gerar relatório' para solicitar o relatório.\n")
 
     pergunta = (
         "Qual atividade da sua rotina profissional "
@@ -271,204 +296,241 @@ def iniciar_entrevista():
     )
 
     tipo = "principal"
+    fase = "aguardando_resposta"
+
+    try:
+        dados = carregar_checkpoint()
+
+    except (ValueError, OSError, UnicodeError) as erro:
+        print("Não foi possível recuperar o checkpoint.")
+        print(classificar_erro(erro))
+        print("O arquivo existente não será sobrescrito.")
+        return
+
+    if dados is not None:
+        print("Foi encontrada uma entrevista anterior.")
+
+        opcao = input(
+            "Deseja continuar de onde parou? (s/n): "
+        ).strip().lower()
+
+        if opcao == "s":
+            entrevista.clear()
+            entrevista.update(dados["entrevista"])
+
+            fase = dados["fase"]
+            pergunta = dados["pergunta_pendente"]
+            tipo = dados["tipo_pendente"]
+
+            print("\nEstado recuperado com sucesso!")
+
+        else:
+            excluir_checkpoint()
+            print("\nIniciando uma nova entrevista.")
 
     while True:
 
-        if not pode_perguntar(entrevista, tipo):
-            print("Limite de perguntas atingido.")
-            entrevista["status"] = "incompleta"
-            break
+        if fase == "aguardando_resposta":
 
-        resposta = receber_resposta(pergunta)
+            if not pode_perguntar(entrevista, tipo):
+                print("Limite de perguntas atingido.")
 
-        comando = identificar_comando(resposta)
-
-        if comando == "gerar_relatorio":
-
-            print("\nVerificando as informações coletadas...")
-
-            if not entrevista["historico"]:
-                print(
-                    "Ainda não existem respostas para analisar. "
-                    "Responda à primeira pergunta."
-                )
+                preparar_relatorio("incompleta")
+                fase = "gerando_relatorio"
                 continue
 
-            try:
-                analise = executar_com_tentativas(
-                    analisar_entrevista,
-                    cliente,
-                    entrevista["historico"]
+            salvar_checkpoint(
+                entrevista,
+                pergunta,
+                tipo,
+                fase="aguardando_resposta"
+            )
+
+            resposta = receber_resposta(pergunta)
+
+            comando = identificar_comando(resposta)
+
+            if comando == "gerar_relatorio":
+
+                if not entrevista["historico"]:
+                    print(
+                        "\nAinda não existem informações "
+                        "para elaborar um relatório."
+                    )
+                    continue
+
+                print("\nVerificando informações coletadas...")
+
+                try:
+                    acao, analise = processar_ultima_resposta(
+                        cliente
+                    )
+
+                except Exception as erro:
+                    print(classificar_erro(erro))
+                    continue
+
+                if acao == "encerrar":
+                    avisar_niveis_sem_achado(analise)
+                    preparar_relatorio("concluida")
+                    fase = "gerando_relatorio"
+                    continue
+
+                if acao == "limite_atingido":
+                    preparar_relatorio("incompleta")
+                    fase = "gerando_relatorio"
+                    continue
+
+                print(
+                    "\nAinda precisamos de mais informações."
                 )
 
-                acao = decidir_proxima_acao(
-                    entrevista,
-                    analise
+                lacunas = completar_lacunas(analise)
+
+                if lacunas:
+                    print("Principal lacuna:", lacunas[0])
+                else:
+                    print(
+                        "Precisamos esclarecer melhor "
+                        "algum aspecto da necessidade."
+                    )
+
+                print("Vamos continuar a entrevista.\n")
+                continue
+
+            registrado = registrar_interacao(
+                entrevista,
+                tipo,
+                pergunta,
+                resposta
+            )
+
+            if not registrado:
+                print("Não foi possível registrar a resposta.")
+                break
+
+            fase = "processando_resposta"
+
+            salvar_checkpoint(
+                entrevista,
+                fase="processando_resposta"
+            )
+
+        if fase == "processando_resposta":
+
+            print("\nAnalisando as informações...")
+
+            try:
+                acao, analise = processar_ultima_resposta(
+                    cliente
                 )
 
             except Exception as erro:
-                print(
-                    "Não foi possível verificar as informações "
-                    "neste momento."
-                )
+                print("\nFalha durante a análise.")
                 print(classificar_erro(erro))
-                continue
-
-            if acao == "encerrar":
-                print("\nAs informações são suficientes!")
-                avisar_niveis_sem_achado(analise)
-                entrevista["status"] = "concluida"
+                print("Sua resposta permanece no checkpoint.")
                 break
 
-            print(
-                "\nAinda precisamos esclarecer algumas "
-                "informações antes de gerar o relatório."
-            )
+            print("Decisão:", acao)
 
-            lacunas = analise.get("lacunas", [])
+            if acao == "encerrar":
+                avisar_niveis_sem_achado(analise)
+                preparar_relatorio("concluida")
+                fase = "gerando_relatorio"
+                continue
 
-            if lacunas:
-                print("Informação a esclarecer:")
-                print("-", lacunas[0])
+            if acao == "limite_atingido":
+                preparar_relatorio("incompleta")
+                fase = "gerando_relatorio"
+                continue
 
-            elif not nivel_resolvido(analise, "individual"):
-                print(
-                    "Precisamos compreender melhor "
-                    "uma atividade da sua rotina."
-                )
+            if acao == "continuar":
+                tipo = "principal"
 
-            elif not nivel_resolvido(analise, "organizacional"):
-                print(
-                    "Precisamos investigar também "
-                    "o departamento ou a empresa."
-                )
+            elif acao == "esclarecer":
+                tipo = "esclarecimento"
 
             else:
-                print(
-                    "Precisamos compreender melhor "
-                    "o processo, a dificuldade ou "
-                    "a melhoria desejada."
+                print("Decisão desconhecida.")
+                break
+
+            try:
+                pergunta = executar_com_tentativas(
+                    gerar_pergunta,
+                    cliente,
+                    entrevista["historico"],
+                    completar_lacunas(analise)
                 )
 
-            print("\nVamos continuar a entrevista.\n")
+            except Exception as erro:
+                print("\nFalha ao gerar a próxima pergunta.")
+                print(classificar_erro(erro))
+                print("O histórico permanece salvo.")
+                break
+
+            if pergunta_repetida(pergunta, entrevista["historico"]):
+                pergunta = pergunta_do_roteiro(entrevista["historico"])
+
+                if pergunta is None:
+                    print("\nNão há novas perguntas pertinentes.")
+
+                    preparar_relatorio("incompleta")
+                    fase = "gerando_relatorio"
+                    continue
+
+            fase = "aguardando_resposta"
+
+            salvar_checkpoint(
+                entrevista,
+                pergunta,
+                tipo,
+                fase="aguardando_resposta"
+            )
+
             continue
 
-        registrar_interacao(
-            entrevista,
-            tipo,
-            pergunta,
-            resposta
-        )
+        if fase == "gerando_relatorio":
 
-        try:
-            analise = executar_com_tentativas(
-                analisar_entrevista,
+            print("\n=== ENTREVISTA FINALIZADA ===")
+
+            print(
+                "Perguntas principais:",
+                entrevista["perguntas_principais"]
+            )
+
+            print(
+                "Esclarecimentos:",
+                entrevista["perguntas_esclarecimento"]
+            )
+
+            print("Status:", entrevista["status"])
+
+            sucesso = apresentar_relatorio(
                 cliente,
                 entrevista["historico"]
             )
 
-            acao = decidir_proxima_acao(
-                entrevista,
-                analise
-            )
+            if sucesso:
+                excluir_checkpoint()
+                print("\nRelatório apresentado com sucesso.")
+            else:
+                print(
+                    "\nA geração não foi concluída. "
+                    "O checkpoint foi preservado."
+                )
 
-        except Exception as erro:
-            print("\nNão foi possível analisar a entrevista.")
-            print(classificar_erro(erro))
-            entrevista["status"] = "interrompida"
             break
 
-        print("\nDecisão:", acao)
-
-        if acao == "encerrar":
-            print("\nInformações suficientes para o relatório!")
-            avisar_niveis_sem_achado(analise)
-            entrevista["status"] = "concluida"
-            break
-
-        if acao == "limite_atingido":
-            print("\nLimite máximo de perguntas atingido.")
-            print("Algumas informações podem estar incompletas.")
-            entrevista["status"] = "incompleta"
-            break
-
-        if acao == "continuar":
-            tipo = "principal"
-
-        elif acao == "esclarecer":
-            tipo = "esclarecimento"
-
-        else:
-            print("Decisão desconhecida.")
-            entrevista["status"] = "interrompida"
-            break
-
-        try:
-            pergunta = executar_com_tentativas(
-                gerar_pergunta,
-                cliente,
-                entrevista["historico"],
-                completar_lacunas(analise)
-            )
-
-        except Exception as erro:
-            print("\nNão foi possível continuar a entrevista.")
-            print(classificar_erro(erro))
-            entrevista["status"] = "interrompida"
-            break
-
-        if pergunta_repetida(pergunta, entrevista["historico"]):
-            pergunta = pergunta_do_roteiro(entrevista["historico"])
-
-            if pergunta is None:
-                print("\nNão há novas perguntas pertinentes.")
-                entrevista["status"] = "incompleta"
-                break
-
-    print("\n=== ENTREVISTA FINALIZADA ===")
-
-    print(
-        "Perguntas principais:",
-        entrevista["perguntas_principais"]
-    )
-
-    print(
-        "Esclarecimentos:",
-        entrevista["perguntas_esclarecimento"]
-    )
-
-    print("Status:", entrevista["status"])
-
-    if entrevista["status"] == "concluida":
-        print("\nEntrevista concluída com sucesso.")
-
-        apresentar_relatorio(
-            cliente,
-            entrevista["historico"]
-        )
-
-    elif entrevista["status"] == "incompleta":
-        print(
-            "\nA entrevista atingiu o limite de perguntas."
-        )
-        print(
-            "O relatório poderá conter informações "
-            "parciais e limitações."
-        )
-
-        apresentar_relatorio(
-            cliente,
-            entrevista["historico"]
-        )
-
-    else:
-        print(
-            "\nA entrevista foi interrompida."
-        )
-        print(
-            "Nenhum relatório será gerado automaticamente."
-        )
+        print("Fase desconhecida.")
+        break
 
 
 if __name__ == "__main__":
-    iniciar_entrevista()
+    try:
+        iniciar_entrevista()
+
+    except (KeyboardInterrupt, EOFError):
+        print(
+            "\nExecução interrompida. "
+            "O último checkpoint salvo foi preservado."
+        )
