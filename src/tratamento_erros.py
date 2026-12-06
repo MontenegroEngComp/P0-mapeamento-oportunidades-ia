@@ -1,11 +1,26 @@
 from google.genai import errors
 
+ERROS_DE_REDE = {"TimeoutException", "TransportError"}
+
+
+def erro_de_rede(erro):
+    if isinstance(erro, (TimeoutError, ConnectionError, OSError)):
+        return True
+
+    return any(
+        classe.__name__ in ERROS_DE_REDE
+        for classe in type(erro).__mro__
+    )
+
 
 def classificar_erro(erro):
 
     if isinstance(erro, errors.APIError):
 
         codigo = erro.code
+
+        if codigo == 400 and "api key" in str(erro).lower():
+            return "Falha de autenticação. Verifique a API key."
 
         if codigo == 400:
             return "A solicitação enviada à IA é inválida."
@@ -33,7 +48,7 @@ def classificar_erro(erro):
 
         return "O serviço de IA retornou um erro."
 
-    if isinstance(erro, (TimeoutError, ConnectionError, OSError)):
+    if erro_de_rede(erro):
         return "Falha ou demora na conexão com o serviço."
 
     if isinstance(erro, (ValueError, KeyError, TypeError)):
