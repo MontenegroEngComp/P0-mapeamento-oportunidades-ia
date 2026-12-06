@@ -305,6 +305,10 @@ def iniciar_entrevista():
         print("Não foi possível recuperar o checkpoint.")
         print(classificar_erro(erro))
         print("O arquivo existente não será sobrescrito.")
+        print(
+            "Para iniciar uma nova entrevista, apague o arquivo "
+            "checkpoints/entrevista.json e execute o programa novamente."
+        )
         return
 
     if dados is not None:
