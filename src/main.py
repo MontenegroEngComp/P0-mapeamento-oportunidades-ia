@@ -5,6 +5,8 @@ from google.genai import types
 
 from analise import analisar_entrevista
 from decisao import decidir_proxima_acao, nivel_resolvido
+from relatorio import gerar_relatorio
+from formatacao import formatar_relatorio
 
 entrevista = {
     "perguntas_principais": 0,
@@ -200,6 +202,25 @@ def avisar_niveis_sem_achado(analise):
             print(f"Cobertura parcial em {nome}: {descricoes[situacao]}.")
 
 
+def apresentar_relatorio(cliente, historico):
+    print("\n=== GERANDO RELATÓRIO ===")
+
+    try:
+        relatorio = gerar_relatorio(cliente, historico)
+
+        texto = formatar_relatorio(relatorio)
+
+        print("\n" + texto)
+
+        return True
+
+    except Exception:
+        print(
+            "\nNão foi possível gerar o relatório."
+        )
+        return False
+
+
 def iniciar_entrevista():
     load_dotenv()
 
@@ -316,6 +337,36 @@ def iniciar_entrevista():
     )
 
     print("Status:", entrevista["status"])
+
+    if entrevista["status"] == "concluida":
+        print("\nEntrevista concluída com sucesso.")
+
+        apresentar_relatorio(
+            cliente,
+            entrevista["historico"]
+        )
+
+    elif entrevista["status"] == "incompleta":
+        print(
+            "\nA entrevista atingiu o limite de perguntas."
+        )
+        print(
+            "O relatório poderá conter informações "
+            "parciais e limitações."
+        )
+
+        apresentar_relatorio(
+            cliente,
+            entrevista["historico"]
+        )
+
+    else:
+        print(
+            "\nA entrevista foi interrompida."
+        )
+        print(
+            "Nenhum relatório será gerado automaticamente."
+        )
 
 
 if __name__ == "__main__":
