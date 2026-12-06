@@ -356,9 +356,9 @@ def iniciar_entrevista():
     try:
         dados = carregar_checkpoint()
 
-    except (ValueError, OSError, UnicodeError) as erro:
+    except (ValueError, OSError, UnicodeError):
         print("Não foi possível recuperar o checkpoint.")
-        print(classificar_erro(erro))
+        print("O arquivo salvo está corrompido ou incompleto.")
         print("O arquivo existente não será sobrescrito.")
         print(
             "Para iniciar uma nova entrevista, apague o arquivo "
