@@ -207,7 +207,7 @@ Não precisam de chave nem de internet. O modelo é substituído por respostas e
 | `python src/teste_comando.py` | Reconhecimento do comando `gerar relatório` |
 | `python src/teste_erros.py` | Classificação dos erros em mensagens |
 | `python src/teste_recuperacao.py` | Nova tentativa em falhas temporárias |
-| `python src/teste_formatacao.py` e `python src/teste_formatacao_vazia.py` | Formatação do relatório |
+| `python src/teste_formatacao_vazia.py` | Formatação de um relatório sem oportunidades |
 | `python src/teste_checkpoint.py` e `python src/teste_estados.py` | Gravação e leitura do checkpoint |
 
 `teste_checkpoint.py` e `teste_estados.py` usam o arquivo `checkpoints/entrevista.json` e o apagam ao final. Não os execute com uma entrevista em andamento.
@@ -223,6 +223,7 @@ Fazem chamadas ao Gemini. Precisam do `.env` configurado e consomem a cota da ch
 | `python src/teste_historico.py` | Pergunta a partir de um histórico |
 | `python src/teste_analise.py` | Análise estruturada de um histórico fictício |
 | `python src/teste_relatorio.py` | Geração de um relatório |
+| `python src/teste_formatacao.py` | Geração e formatação de um relatório |
 | `python src/main.py` | Entrevista completa |
 
 ## Organização do código
