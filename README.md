@@ -1,1 +1,232 @@
-# Instituto-Hardware
+# Mapeamento Inteligente de Oportunidades de IA
+
+Projeto P0 do curso de IA do Instituto Hardware.
+
+Aplicação de terminal em Python que entrevista uma pessoa sobre a rotina de trabalho dela e gera um relatório com oportunidades de uso de inteligência artificial. As perguntas são adaptadas às respostas anteriores por um modelo de linguagem (Gemini). O Python controla o fluxo, os limites e as validações.
+
+## Como funciona
+
+1. A aplicação faz uma pergunta inicial e lê a resposta no terminal.
+2. Cada resposta passa por uma triagem local de dados sensíveis antes de ser registrada.
+3. O modelo analisa o histórico e devolve um JSON com processo, problema, objetivo e lacunas. O Python valida esse JSON e decide o próximo passo.
+4. A entrevista faz até 6 perguntas principais e até 4 esclarecimentos. Ela termina antes quando as informações são suficientes.
+5. Ao final, o modelo gera o relatório, que é revisado e exibido no terminal com um checklist de confidencialidade.
+
+O progresso é salvo em `checkpoints/entrevista.json` a cada passo. Se a execução for interrompida, a próxima execução oferece continuar de onde parou.
+
+## Requisitos
+
+- Python 3.12 (desenvolvido e testado com 3.12.10)
+- Uma chave de API do Gemini, criada no Google AI Studio
+- Bibliotecas listadas em `requirements.txt`: `google-genai` e `python-dotenv`
+
+## Instalação
+
+No Windows (PowerShell):
+
+```powershell
+git clone https://github.com/MontenegroEngComp/Instituto-Hardware.git
+cd Instituto-Hardware
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+No Linux ou macOS:
+
+```bash
+git clone https://github.com/MontenegroEngComp/Instituto-Hardware.git
+cd Instituto-Hardware
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+## Configuração do acesso
+
+A chave fica fora do código, em um arquivo `.env` que o Git ignora.
+
+1. Copie o modelo:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   No Linux ou macOS: `cp .env.example .env`
+
+2. Abra o `.env` e preencha a chave:
+
+   ```
+   GEMINI_API_KEY=sua-chave-aqui
+   GEMINI_MODELO=gemini-3.5-flash-lite
+   ```
+
+| Variável | Obrigatória | Valor padrão | Para que serve |
+|---|---|---|---|
+| `GEMINI_API_KEY` | Sim | — | Chave de acesso ao Gemini |
+| `GEMINI_MODELO` | Não | `gemini-3.5-flash-lite` | Modelo usado na entrevista, na análise e no relatório |
+
+Nunca envie o `.env` para o repositório nem cole a chave em mensagens, capturas de tela ou vídeos.
+
+## Execução
+
+Na raiz do projeto, com o ambiente virtual ativado:
+
+```powershell
+python src/main.py
+```
+
+Durante a entrevista:
+
+- Responda em termos genéricos, sem nomes de pessoas, clientes ou sistemas.
+- Digite `gerar relatório` para pedir o relatório antes do fim. Ele só é gerado se as informações já forem suficientes.
+- Pressione `Ctrl + C` para interromper. O progresso fica salvo.
+
+## Exemplo de entrada e saída
+
+Os dados abaixo são fictícios. O texto das perguntas e do relatório varia a cada execução, porque é gerado pelo modelo.
+
+```text
+=== MAPEAMENTO INTELIGENTE DE IA ===
+Não informe dados pessoais ou confidenciais.
+Descreva as situações de trabalho em termos genéricos.
+A triagem automática não reconhece nomes de pessoas, clientes ou sistemas: confira antes de enviar.
+Digite 'gerar relatório' para solicitar o relatório.
+
+Qual atividade da sua rotina profissional consome mais tempo ou gera mais dificuldades?
+> Toda semana consolido manualmente os pedidos fictícios da equipe em uma planilha. Isso consome muitas horas e gera retrabalho por erros de digitação. Gostaria de reduzir esse tempo e os erros.
+
+Analisando as informações...
+Decisão: continuar
+Quais são os principais gargalos enfrentados pelo seu departamento na gestão desses pedidos?
+> No departamento, o repasse de pedidos entre a equipe de atendimento e a de compras se perde em mensagens soltas, e o objetivo seria ter um resumo único e confiável.
+
+Analisando as informações...
+Decisão: encerrar
+
+=== ENTREVISTA FINALIZADA ===
+Perguntas principais: 2
+Esclarecimentos: 0
+Status: concluida
+
+=== GERANDO RELATÓRIO ===
+
+=== MAPEAMENTO DE OPORTUNIDADES DE IA ===
+
+--- OPORTUNIDADE 1 ---
+
+Escopo: individual
+Área ou função: Operações
+Contexto da necessidade:
+A consolidação manual de pedidos em planilhas consome muitas horas semanais dos profissionais. Esse processo repetitivo é suscetível a erros de digitação e gera necessidade de retrabalho constante.
+Tipo de tarefa: Consolidação e digitação de dados
+Tipo de IA: Automação de Processos com Inteligência e Processamento de Linguagem Natural
+Justificativa da IA:
+Capaz de extrair e unificar informações de diferentes fontes automaticamente, eliminando a digitação manual e reduzindo a taxa de erros humanos.
+Benefício esperado: Redução do tempo dedicado a tarefas repetitivas e diminuição de erros de digitação.
+
+(...)
+
+=== LIMITAÇÕES ===
+- Não há informações suficientes para identificar oportunidades no nível transversal.
+
+=== CHECKLIST DE CONFIDENCIALIDADE ===
+[ ] Não há nomes de pessoas
+[ ] Não há nomes de sistemas, clientes ou fornecedores
+[ ] Não há valores, credenciais ou dados sigilosos
+[ ] Nenhuma descrição identifica uma pessoa pelo contexto
+[ ] Posso enviar com segurança
+
+ATENÇÃO: o checklist deve ser confirmado pelo usuário antes de compartilhar o relatório.
+
+Relatório apresentado com sucesso.
+```
+
+Exemplo de resposta recusada pela triagem local:
+
+```text
+> O contato é exemplo@dominio.com.
+
+A resposta não foi registrada.
+Possíveis dados sensíveis: e-mail
+Reformule em termos genéricos, sem esses detalhes.
+```
+
+## Erros tratados
+
+Em todos os casos a aplicação mostra uma mensagem compreensível e encerra de forma controlada, sem exibir a exceção bruta. A resposta já registrada continua no checkpoint.
+
+| Situação | Mensagem |
+|---|---|
+| Entrada vazia | `A resposta não pode estar vazia. Tente novamente.` |
+| Chave ausente | `A chave de acesso não foi configurada. Copie .env.example para .env e preencha GEMINI_API_KEY.` |
+| Chave inválida | `Falha de autenticação. Verifique a API key.` |
+| Modelo configurado inexistente | `O modelo solicitado não foi encontrado. Verifique GEMINI_MODELO.` |
+| Limite de uso atingido | `Limite de uso da API atingido. Tente novamente quando a quota estiver disponível.` |
+| Serviço indisponível | `O serviço de IA está indisponível. Tente novamente mais tarde.` |
+| Falha de comunicação ou tempo limite | `Falha ou demora na conexão com o serviço.` |
+| Resposta vazia ou em formato inesperado | `O serviço de IA devolveu uma resposta vazia ou em formato inesperado.` |
+| Checkpoint corrompido | `O arquivo salvo está corrompido ou incompleto.` |
+
+Falhas temporárias (serviço indisponível, comunicação e tempo limite) são repetidas uma vez antes de a mensagem aparecer.
+
+## Testes
+
+Os testes são scripts executados a partir da raiz do projeto. Cada um imprime o que verificou.
+
+### Testes locais e simulados
+
+Não precisam de chave nem de internet. O modelo é substituído por respostas e erros simulados.
+
+| Comando | O que verifica |
+|---|---|
+| `python src/teste_fluxo_simulado.py` | Fluxo completo com cliente simulado: entrada vazia, fluxo normal, chave ausente, chave inválida, modelo inexistente, serviço indisponível, falha de comunicação, tempo limite, resposta vazia e formato inesperado |
+| `python src/teste_privacidade.py` | Triagem de e-mail, telefone, CPF, endereço de site, credencial e valor monetário |
+| `python src/teste_revisao_relatorio.py` | Triagem do relatório antes da exibição |
+| `python src/teste_decisao.py` | Decisão entre continuar, esclarecer e encerrar |
+| `python src/teste_comando.py` | Reconhecimento do comando `gerar relatório` |
+| `python src/teste_erros.py` | Classificação dos erros em mensagens |
+| `python src/teste_recuperacao.py` | Nova tentativa em falhas temporárias |
+| `python src/teste_formatacao.py` e `python src/teste_formatacao_vazia.py` | Formatação do relatório |
+| `python src/teste_checkpoint.py` e `python src/teste_estados.py` | Gravação e leitura do checkpoint |
+
+`teste_checkpoint.py` e `teste_estados.py` usam o arquivo `checkpoints/entrevista.json` e o apagam ao final. Não os execute com uma entrevista em andamento.
+
+### Testes reais
+
+Fazem chamadas ao Gemini. Precisam do `.env` configurado e consomem a cota da chave.
+
+| Comando | O que verifica |
+|---|---|
+| `python src/teste_gemini.py` | Carregamento da chave e primeira chamada ao modelo |
+| `python src/teste_entrevistador.py` | Geração de uma pergunta |
+| `python src/teste_historico.py` | Pergunta a partir de um histórico |
+| `python src/teste_analise.py` | Análise estruturada de um histórico fictício |
+| `python src/teste_relatorio.py` | Geração de um relatório |
+| `python src/main.py` | Entrevista completa |
+
+## Organização do código
+
+| Responsabilidade | Onde fica |
+|---|---|
+| Captura e validação da entrada | `receber_resposta` e `identificar_comando` em `src/main.py`; `src/privacidade.py` |
+| Carregamento da configuração | `src/configuracao.py` |
+| Preparação da solicitação | `preparar_historico` e `gerar_pergunta` em `src/main.py`; instruções em `src/analise.py` e `src/relatorio.py` |
+| Chamada ao modelo | `criar_cliente` e `gerar_pergunta` em `src/main.py`; `analisar_entrevista` em `src/analise.py`; `gerar_relatorio` em `src/relatorio.py` |
+| Tratamento da resposta | Validações em `src/analise.py` e `src/relatorio.py`; `src/decisao.py`; `src/tratamento_erros.py`; `src/recuperacao.py` |
+| Apresentação do resultado | `src/formatacao.py` e `apresentar_relatorio` em `src/main.py` |
+| Persistência e retomada | `src/checkpoint.py` |
+
+## Confidencialidade
+
+- A triagem local recusa respostas com e-mail, telefone, CPF com pontuação, endereço de site, credencial rotulada ou valor em reais. A resposta recusada não é registrada, salva nem enviada ao modelo.
+- Um checkpoint antigo com esses padrões não é reutilizado sem confirmação.
+- O relatório passa pela mesma triagem antes de ser exibido.
+- A triagem não reconhece nomes de pessoas, clientes ou sistemas, CPF sem pontuação nem segredos sem rótulo. Por isso o relatório termina com um checklist que deve ser conferido por quem o gerou.
+- A pasta `checkpoints/` fica fora do Git.
+
+## Limitações
+
+- O conteúdo das perguntas e do relatório depende do modelo e pode variar entre execuções.
+- A cota gratuita da API pode ser atingida depois de várias execuções seguidas.
+- O relatório é exibido apenas no terminal.
