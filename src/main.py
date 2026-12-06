@@ -221,10 +221,11 @@ def apresentar_relatorio(cliente, historico):
 
         return True
 
-    except Exception:
+    except Exception as erro:
         print(
             "\nNão foi possível gerar o relatório."
         )
+        print(classificar_erro(erro))
         return False
 
 
@@ -305,11 +306,12 @@ def iniciar_entrevista():
                     analise
                 )
 
-            except Exception:
+            except Exception as erro:
                 print(
                     "Não foi possível verificar as informações "
-                    "neste momento. Tente novamente."
+                    "neste momento."
                 )
+                print(classificar_erro(erro))
                 continue
 
             if acao == "encerrar":
@@ -370,11 +372,9 @@ def iniciar_entrevista():
                 analise
             )
 
-        except Exception:
-            print(
-                "\nNão foi possível analisar a entrevista. "
-                "Tente novamente mais tarde."
-            )
+        except Exception as erro:
+            print("\nNão foi possível analisar a entrevista.")
+            print(classificar_erro(erro))
             entrevista["status"] = "interrompida"
             break
 
@@ -411,10 +411,9 @@ def iniciar_entrevista():
                 completar_lacunas(analise)
             )
 
-        except Exception:
-            print(
-                "\nNão foi possível gerar a próxima pergunta."
-            )
+        except Exception as erro:
+            print("\nNão foi possível continuar a entrevista.")
+            print(classificar_erro(erro))
             entrevista["status"] = "interrompida"
             break
 
