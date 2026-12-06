@@ -50,3 +50,56 @@ def resposta_exige_revisao(texto):
     categorias = identificar_dados_sensiveis(texto)
 
     return len(categorias) > 0
+
+
+ROTULOS_CATEGORIAS = {
+    "email": "e-mail",
+    "telefone": "telefone",
+    "cpf": "CPF",
+    "url": "endereço de site",
+    "credencial": "credencial",
+    "valor_monetario": "valor monetário"
+}
+
+
+def descrever_categorias(categorias):
+    return ", ".join(
+        ROTULOS_CATEGORIAS.get(categoria, categoria)
+        for categoria in categorias
+    )
+
+
+def identificar_em_textos(textos):
+    encontrados = []
+
+    for texto in textos:
+        if not isinstance(texto, str):
+            continue
+
+        for categoria in identificar_dados_sensiveis(texto):
+            if categoria not in encontrados:
+                encontrados.append(categoria)
+
+    return encontrados
+
+
+def textos_do_historico(historico):
+    textos = []
+
+    for item in historico:
+        textos.append(item.get("pergunta"))
+        textos.append(item.get("resposta"))
+
+    return textos
+
+
+def textos_do_relatorio(relatorio):
+    textos = []
+
+    for oportunidade in relatorio.get("oportunidades", []):
+        if isinstance(oportunidade, dict):
+            textos.extend(oportunidade.values())
+
+    textos.extend(relatorio.get("limitacoes", []))
+
+    return textos

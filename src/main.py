@@ -15,6 +15,13 @@ from checkpoint import (
     carregar_checkpoint,
     excluir_checkpoint
 )
+from privacidade import (
+    identificar_dados_sensiveis,
+    identificar_em_textos,
+    descrever_categorias,
+    textos_do_historico,
+    textos_do_relatorio
+)
 
 entrevista = {
     "perguntas_principais": 0,
@@ -66,10 +73,23 @@ def receber_resposta(pergunta):
     while True:
         resposta = input(pergunta + "\n> ").strip()
 
-        if resposta:
+        if not resposta:
+            print("A resposta não pode estar vazia. Tente novamente.")
+            continue
+
+        categorias = identificar_dados_sensiveis(resposta)
+
+        if not categorias:
             return resposta
 
-        print("A resposta não pode estar vazia. Tente novamente.")
+        print()
+        print("A resposta não foi registrada.")
+        print(
+            "Possíveis dados sensíveis:",
+            descrever_categorias(categorias)
+        )
+        print("Reformule em termos genéricos, sem esses detalhes.")
+        print()
 
 
 def preparar_historico(historico):
@@ -214,11 +234,34 @@ def apresentar_relatorio(cliente, historico):
     print("\n=== GERANDO RELATÓRIO ===")
 
     try:
-        relatorio = executar_com_tentativas(
-            gerar_relatorio,
-            cliente,
-            historico
-        )
+        for tentativa in range(2):
+            relatorio = executar_com_tentativas(
+                gerar_relatorio,
+                cliente,
+                historico
+            )
+
+            categorias = identificar_em_textos(
+                textos_do_relatorio(relatorio)
+            )
+
+            if not categorias:
+                break
+
+            print()
+            print("O rascunho do relatório foi retido.")
+            print(
+                "Possíveis dados sensíveis:",
+                descrever_categorias(categorias)
+            )
+
+            if tentativa == 0:
+                print("Gerando uma nova versão...")
+
+        if categorias:
+            print()
+            print("O relatório não será exibido.")
+            return False
 
         texto = formatar_relatorio(relatorio)
 
@@ -288,6 +331,11 @@ def iniciar_entrevista():
 
     print("\n=== MAPEAMENTO INTELIGENTE DE IA ===")
     print("Não informe dados pessoais ou confidenciais.")
+    print("Descreva as situações de trabalho em termos genéricos.")
+    print(
+        "A triagem automática não reconhece nomes de pessoas, "
+        "clientes ou sistemas: confira antes de enviar."
+    )
     print("Digite 'gerar relatório' para solicitar o relatório.\n")
 
     pergunta = (
@@ -318,7 +366,35 @@ def iniciar_entrevista():
             "Deseja continuar de onde parou? (s/n): "
         ).strip().lower()
 
+        categorias = []
+
         if opcao == "s":
+            categorias = identificar_em_textos(
+                textos_do_historico(dados["entrevista"]["historico"])
+                + [dados["pergunta_pendente"]]
+            )
+
+        if categorias:
+            print()
+            print(
+                "A entrevista salva contém possíveis dados sensíveis:",
+                descrever_categorias(categorias)
+            )
+            print("Ela não será exibida nem enviada ao modelo.")
+
+            descartar = input(
+                "Deseja excluí-la e iniciar uma nova entrevista? (s/n): "
+            ).strip().lower()
+
+            if descartar != "s":
+                print("O checkpoint foi preservado.")
+                return
+
+            excluir_checkpoint()
+            print()
+            print("Iniciando uma nova entrevista.")
+
+        elif opcao == "s":
             entrevista.clear()
             entrevista.update(dados["entrevista"])
 
