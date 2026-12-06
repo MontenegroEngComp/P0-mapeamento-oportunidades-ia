@@ -32,7 +32,10 @@ def classificar_erro(erro):
             return "Acesso negado. Verifique as permissões da API."
 
         if codigo == 404:
-            return "O modelo solicitado não foi encontrado."
+            return (
+                "O modelo solicitado não foi encontrado. "
+                "Verifique GEMINI_MODELO."
+            )
 
         if codigo == 429:
             return (

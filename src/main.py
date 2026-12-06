@@ -1,9 +1,12 @@
-import os
 import unicodedata
-from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from configuracao import (
+    ErroConfiguracao,
+    carregar_configuracao,
+    modelo_configurado
+)
 from analise import analisar_entrevista
 from decisao import decidir_proxima_acao, nivel_resolvido
 from relatorio import gerar_relatorio
@@ -148,7 +151,7 @@ def gerar_pergunta(cliente, historico, lacunas=None):
     )
 
     resposta = cliente.models.generate_content(
-        model="gemini-3.5-flash-lite",
+        model=modelo_configurado(),
         contents=solicitacao,
         config=types.GenerateContentConfig(
             system_instruction=instrucoes,
@@ -318,16 +321,20 @@ def preparar_relatorio(status):
     )
 
 
+def criar_cliente(configuracao):
+    return genai.Client(api_key=configuracao["chave"])
+
+
 def iniciar_entrevista():
-    load_dotenv()
+    try:
+        configuracao = carregar_configuracao()
 
-    chave = os.getenv("GEMINI_API_KEY")
-
-    if not chave:
-        print("Erro: chave de API não configurada.")
+    except ErroConfiguracao as erro:
+        print("Erro de configuração.")
+        print(erro)
         return
 
-    cliente = genai.Client(api_key=chave)
+    cliente = criar_cliente(configuracao)
 
     print("\n=== MAPEAMENTO INTELIGENTE DE IA ===")
     print("Não informe dados pessoais ou confidenciais.")
