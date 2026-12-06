@@ -1,6 +1,11 @@
 import json
 from google.genai import types
 
+from configuracao import (
+    modelo_configurado,
+    opcoes_de_geracao
+)
+
 
 def gerar_relatorio(cliente, historico):
 
@@ -39,7 +44,7 @@ def gerar_relatorio(cliente, historico):
     """
 
     resposta = cliente.models.generate_content(
-        model="gemini-3.5-flash-lite",
+        model=modelo_configurado(),
         contents=json.dumps(
             historico,
             ensure_ascii=False
@@ -47,7 +52,7 @@ def gerar_relatorio(cliente, historico):
         config=types.GenerateContentConfig(
             system_instruction=instrucoes,
             response_mime_type="application/json",
-            temperature=0.2
+            **opcoes_de_geracao(0.2)
         )
     )
 

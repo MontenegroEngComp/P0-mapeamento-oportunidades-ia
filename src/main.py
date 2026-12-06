@@ -1,9 +1,13 @@
-import os
 import unicodedata
-from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from configuracao import (
+    ErroConfiguracao,
+    carregar_configuracao,
+    modelo_configurado,
+    opcoes_de_geracao
+)
 from analise import analisar_entrevista
 from decisao import decidir_proxima_acao, nivel_resolvido
 from relatorio import gerar_relatorio
@@ -15,6 +19,7 @@ from checkpoint import (
     carregar_checkpoint,
     excluir_checkpoint
 )
+from registro import registrar_evento, registrar_falha
 from privacidade import (
     identificar_dados_sensiveis,
     identificar_em_textos,
@@ -82,6 +87,11 @@ def receber_resposta(pergunta):
         if not categorias:
             return resposta
 
+        registrar_evento(
+            "resposta_recusada",
+            categorias=",".join(categorias)
+        )
+
         print()
         print("A resposta não foi registrada.")
         print(
@@ -148,11 +158,11 @@ def gerar_pergunta(cliente, historico, lacunas=None):
     )
 
     resposta = cliente.models.generate_content(
-        model="gemini-3.5-flash-lite",
+        model=modelo_configurado(),
         contents=solicitacao,
         config=types.GenerateContentConfig(
             system_instruction=instrucoes,
-            temperature=0.3
+            **opcoes_de_geracao(0.3)
         )
     )
 
@@ -248,6 +258,11 @@ def apresentar_relatorio(cliente, historico):
             if not categorias:
                 break
 
+            registrar_evento(
+                "relatorio_retido",
+                categorias=",".join(categorias)
+            )
+
             print()
             print("O rascunho do relatório foi retido.")
             print(
@@ -267,9 +282,16 @@ def apresentar_relatorio(cliente, historico):
 
         print("\n" + texto)
 
+        registrar_evento(
+            "relatorio_apresentado",
+            oportunidades=len(relatorio["oportunidades"])
+        )
+
         return True
 
     except Exception as erro:
+        registrar_falha("relatorio", erro)
+
         print(
             "\nNão foi possível gerar o relatório."
         )
@@ -318,16 +340,35 @@ def preparar_relatorio(status):
     )
 
 
+def criar_cliente(configuracao):
+    return genai.Client(
+        api_key=configuracao["chave"],
+        http_options=types.HttpOptions(
+            timeout=configuracao["timeout_segundos"] * 1000
+        )
+    )
+
+
 def iniciar_entrevista():
-    load_dotenv()
+    try:
+        configuracao = carregar_configuracao()
 
-    chave = os.getenv("GEMINI_API_KEY")
+    except ErroConfiguracao as erro:
+        registrar_evento("configuracao_invalida")
 
-    if not chave:
-        print("Erro: chave de API não configurada.")
+        print("Erro de configuração.")
+        print(erro)
         return
 
-    cliente = genai.Client(api_key=chave)
+    cliente = criar_cliente(configuracao)
+
+    registrar_evento(
+        "inicio",
+        modelo=configuracao["modelo"],
+        max_tokens=configuracao["max_tokens"],
+        temperatura=configuracao["temperatura"],
+        timeout_segundos=configuracao["timeout_segundos"]
+    )
 
     print("\n=== MAPEAMENTO INTELIGENTE DE IA ===")
     print("Não informe dados pessoais ou confidenciais.")
@@ -350,8 +391,10 @@ def iniciar_entrevista():
         dados = carregar_checkpoint()
 
     except (ValueError, OSError, UnicodeError) as erro:
+        registrar_falha("checkpoint", erro)
+
         print("Não foi possível recuperar o checkpoint.")
-        print(classificar_erro(erro))
+        print("O arquivo salvo está corrompido ou incompleto.")
         print("O arquivo existente não será sobrescrito.")
         print(
             "Para iniciar uma nova entrevista, apague o arquivo "
@@ -386,6 +429,12 @@ def iniciar_entrevista():
                 "Deseja excluí-la e iniciar uma nova entrevista? (s/n): "
             ).strip().lower()
 
+            registrar_evento(
+                "checkpoint_com_dados_sensiveis",
+                categorias=",".join(categorias),
+                descartado=descartar == "s"
+            )
+
             if descartar != "s":
                 print("O checkpoint foi preservado.")
                 return
@@ -401,6 +450,13 @@ def iniciar_entrevista():
             fase = dados["fase"]
             pergunta = dados["pergunta_pendente"]
             tipo = dados["tipo_pendente"]
+
+            registrar_evento(
+                "entrevista_retomada",
+                fase=fase,
+                principais=entrevista["perguntas_principais"],
+                esclarecimentos=entrevista["perguntas_esclarecimento"]
+            )
 
             print("\nEstado recuperado com sucesso!")
 
@@ -447,6 +503,7 @@ def iniciar_entrevista():
                     )
 
                 except Exception as erro:
+                    registrar_falha("analise", erro)
                     print(classificar_erro(erro))
                     continue
 
@@ -496,6 +553,13 @@ def iniciar_entrevista():
                 fase="processando_resposta"
             )
 
+            registrar_evento(
+                "resposta_registrada",
+                tipo=tipo,
+                principais=entrevista["perguntas_principais"],
+                esclarecimentos=entrevista["perguntas_esclarecimento"]
+            )
+
         if fase == "processando_resposta":
 
             print("\nAnalisando as informações...")
@@ -506,10 +570,14 @@ def iniciar_entrevista():
                 )
 
             except Exception as erro:
+                registrar_falha("analise", erro)
+
                 print("\nFalha durante a análise.")
                 print(classificar_erro(erro))
                 print("Sua resposta permanece no checkpoint.")
                 break
+
+            registrar_evento("analise_concluida", decisao=acao)
 
             print("Decisão:", acao)
 
@@ -543,6 +611,8 @@ def iniciar_entrevista():
                 )
 
             except Exception as erro:
+                registrar_falha("pergunta", erro)
+
                 print("\nFalha ao gerar a próxima pergunta.")
                 print(classificar_erro(erro))
                 print("O histórico permanece salvo.")
@@ -567,6 +637,8 @@ def iniciar_entrevista():
                 fase="aguardando_resposta"
             )
 
+            registrar_evento("pergunta_gerada", tipo=tipo)
+
             continue
 
         if fase == "gerando_relatorio":
@@ -584,6 +656,13 @@ def iniciar_entrevista():
             )
 
             print("Status:", entrevista["status"])
+
+            registrar_evento(
+                "entrevista_finalizada",
+                status=entrevista["status"],
+                principais=entrevista["perguntas_principais"],
+                esclarecimentos=entrevista["perguntas_esclarecimento"]
+            )
 
             sucesso = apresentar_relatorio(
                 cliente,
@@ -610,6 +689,8 @@ if __name__ == "__main__":
         iniciar_entrevista()
 
     except (KeyboardInterrupt, EOFError):
+        registrar_evento("execucao_interrompida")
+
         print(
             "\nExecução interrompida. "
             "O último checkpoint salvo foi preservado."

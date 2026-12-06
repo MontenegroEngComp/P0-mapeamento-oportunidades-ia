@@ -16,3 +16,6 @@ __pycache__/
 
 # Checkpoints locais de desenvolvimento
 checkpoints/
+
+# Registros locais de execucao
+logs/

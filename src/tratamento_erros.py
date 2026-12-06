@@ -32,7 +32,10 @@ def classificar_erro(erro):
             return "Acesso negado. Verifique as permissões da API."
 
         if codigo == 404:
-            return "O modelo solicitado não foi encontrado."
+            return (
+                "O modelo solicitado não foi encontrado. "
+                "Verifique GEMINI_MODELO."
+            )
 
         if codigo == 429:
             return (
@@ -52,6 +55,9 @@ def classificar_erro(erro):
         return "Falha ou demora na conexão com o serviço."
 
     if isinstance(erro, (ValueError, KeyError, TypeError)):
-        return "A resposta recebida contém dados inválidos."
+        return (
+            "O serviço de IA devolveu uma resposta vazia "
+            "ou em formato inesperado."
+        )
 
     return "Ocorreu um erro inesperado na aplicação."
