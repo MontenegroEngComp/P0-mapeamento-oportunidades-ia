@@ -4,7 +4,7 @@ Projeto P0 do curso de IA do Instituto Hardware.
 
 Aplicação Python de terminal que usa o Gemini para conduzir uma entrevista sobre rotinas de trabalho e sintetizar oportunidades de aplicação de IA. As perguntas são adaptadas às respostas anteriores; o Python controla o fluxo, os limites e as validações. A entrevista gera um relatório e pode ser retomada a partir de um checkpoint.
 
-Vídeo de demonstração: link a incluir após a publicação no YouTube.
+Vídeo de demonstração: <https://youtu.be/d-2BFzYspQY>
 
 ## Problema
 
