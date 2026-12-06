@@ -14,6 +14,36 @@ SITUACOES_NIVEL = {
     "nao_investigado"
 }
 
+TEXTO_OPCIONAL = {"type": "STRING", "nullable": True}
+SITUACAO = {"type": "STRING", "enum": sorted(SITUACOES_NIVEL)}
+
+ESQUEMA_ANALISE = {
+    "type": "OBJECT",
+    "properties": {
+        "processo": TEXTO_OPCIONAL,
+        "problema": TEXTO_OPCIONAL,
+        "objetivo": TEXTO_OPCIONAL,
+        "informacoes_suficientes": {"type": "BOOLEAN"},
+        "lacunas": {"type": "ARRAY", "items": {"type": "STRING"}},
+        "nivel_individual": {"type": "BOOLEAN"},
+        "nivel_organizacional": {"type": "BOOLEAN"},
+        "situacao_individual": SITUACAO,
+        "situacao_organizacional": SITUACAO
+    },
+    "required": [
+        "processo",
+        "problema",
+        "objetivo",
+        "informacoes_suficientes",
+        "lacunas",
+        "nivel_individual",
+        "nivel_organizacional",
+        "situacao_individual",
+        "situacao_organizacional"
+    ]
+}
+
+
 def analisar_entrevista(cliente, historico):
 
     instrucoes = """
@@ -96,6 +126,7 @@ def analisar_entrevista(cliente, historico):
         config=types.GenerateContentConfig(
             system_instruction=instrucoes,
             response_mime_type="application/json",
+            response_schema=ESQUEMA_ANALISE,
             **opcoes_de_geracao(0.2)
         )
     )

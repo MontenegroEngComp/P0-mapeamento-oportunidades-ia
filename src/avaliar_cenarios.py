@@ -21,6 +21,7 @@ PASTA_AVALIACAO = armazenamento.PASTA_PROJETO / "avaliacao"
 ARQUIVO_CENARIOS = PASTA_AVALIACAO / "cenarios.json"
 PASTA_RESULTADOS = PASTA_AVALIACAO / "resultados"
 PAUSA_ENTRE_CENARIOS = 30
+PAUSA_ENTRE_RESPOSTAS = 6
 
 
 def isolar_dados():
@@ -109,6 +110,7 @@ def executar_cenario(cenario):
             perguntas.append(pergunta)
 
         respondidas += 1
+        time.sleep(PAUSA_ENTRE_RESPOSTAS)
 
         if respostas:
             return respostas.pop(0)
