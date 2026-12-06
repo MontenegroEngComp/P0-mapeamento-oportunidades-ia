@@ -253,6 +253,11 @@ def iniciar_entrevista():
     print("=== MAPEAMENTO INTELIGENTE DE IA ===")
     print("Não informe dados pessoais ou confidenciais.\n")
 
+    print(
+        "Digite 'gerar relatório' a qualquer momento "
+        "para solicitar o encerramento da entrevista.\n"
+    )
+
     pergunta = (
         "Qual atividade da sua rotina profissional "
         "consome mais tempo ou gera mais dificuldades?"
@@ -268,6 +273,76 @@ def iniciar_entrevista():
             break
 
         resposta = receber_resposta(pergunta)
+
+        comando = identificar_comando(resposta)
+
+        if comando == "gerar_relatorio":
+
+            print("\nVerificando as informações coletadas...")
+
+            if not entrevista["historico"]:
+                print(
+                    "Ainda não existem respostas para analisar. "
+                    "Responda à primeira pergunta."
+                )
+                continue
+
+            try:
+                analise = analisar_entrevista(
+                    cliente,
+                    entrevista["historico"]
+                )
+
+                acao = decidir_proxima_acao(
+                    entrevista,
+                    analise
+                )
+
+            except Exception:
+                print(
+                    "Não foi possível verificar as informações "
+                    "neste momento. Tente novamente."
+                )
+                continue
+
+            if acao == "encerrar":
+                print("\nAs informações são suficientes!")
+                avisar_niveis_sem_achado(analise)
+                entrevista["status"] = "concluida"
+                break
+
+            print(
+                "\nAinda precisamos esclarecer algumas "
+                "informações antes de gerar o relatório."
+            )
+
+            lacunas = analise.get("lacunas", [])
+
+            if lacunas:
+                print("Informação a esclarecer:")
+                print("-", lacunas[0])
+
+            elif not nivel_resolvido(analise, "individual"):
+                print(
+                    "Precisamos compreender melhor "
+                    "uma atividade da sua rotina."
+                )
+
+            elif not nivel_resolvido(analise, "organizacional"):
+                print(
+                    "Precisamos investigar também "
+                    "o departamento ou a empresa."
+                )
+
+            else:
+                print(
+                    "Precisamos compreender melhor "
+                    "o processo, a dificuldade ou "
+                    "a melhoria desejada."
+                )
+
+            print("\nVamos continuar a entrevista.\n")
+            continue
 
         registrar_interacao(
             entrevista,
