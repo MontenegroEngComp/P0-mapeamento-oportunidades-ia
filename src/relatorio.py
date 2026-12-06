@@ -1,7 +1,10 @@
 import json
 from google.genai import types
 
-from configuracao import modelo_configurado
+from configuracao import (
+    modelo_configurado,
+    opcoes_de_geracao
+)
 
 
 def gerar_relatorio(cliente, historico):
@@ -49,7 +52,7 @@ def gerar_relatorio(cliente, historico):
         config=types.GenerateContentConfig(
             system_instruction=instrucoes,
             response_mime_type="application/json",
-            temperature=0.2
+            **opcoes_de_geracao(0.2)
         )
     )
 

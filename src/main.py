@@ -5,7 +5,8 @@ from google.genai import types
 from configuracao import (
     ErroConfiguracao,
     carregar_configuracao,
-    modelo_configurado
+    modelo_configurado,
+    opcoes_de_geracao
 )
 from analise import analisar_entrevista
 from decisao import decidir_proxima_acao, nivel_resolvido
@@ -155,7 +156,7 @@ def gerar_pergunta(cliente, historico, lacunas=None):
         contents=solicitacao,
         config=types.GenerateContentConfig(
             system_instruction=instrucoes,
-            temperature=0.3
+            **opcoes_de_geracao(0.3)
         )
     )
 
@@ -322,7 +323,12 @@ def preparar_relatorio(status):
 
 
 def criar_cliente(configuracao):
-    return genai.Client(api_key=configuracao["chave"])
+    return genai.Client(
+        api_key=configuracao["chave"],
+        http_options=types.HttpOptions(
+            timeout=configuracao["timeout_segundos"] * 1000
+        )
+    )
 
 
 def iniciar_entrevista():

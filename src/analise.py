@@ -2,7 +2,10 @@ import json
 
 from google.genai import types
 
-from configuracao import modelo_configurado
+from configuracao import (
+    modelo_configurado,
+    opcoes_de_geracao
+)
 
 SITUACOES_NIVEL = {
     "investigado",
@@ -88,7 +91,7 @@ def analisar_entrevista(cliente, historico):
         config=types.GenerateContentConfig(
             system_instruction=instrucoes,
             response_mime_type="application/json",
-            temperature=0.2
+            **opcoes_de_geracao(0.2)
         )
     )
 
