@@ -4,6 +4,24 @@ Projeto P0 do curso de IA do Instituto Hardware.
 
 Aplicação Python de terminal que usa o Gemini para conduzir uma entrevista sobre rotinas de trabalho e sintetizar oportunidades de aplicação de IA. As perguntas são adaptadas às respostas anteriores; o Python controla o fluxo, os limites e as validações. A entrevista gera um relatório e pode ser retomada a partir de um checkpoint.
 
+Vídeo de demonstração: link a incluir após a publicação no YouTube.
+
+## Problema
+
+Uma pessoa que quer usar IA no trabalho precisa transformar uma descrição solta da própria rotina em uma lista de oportunidades concretas, porque normalmente não sabe por onde começar nem quais tarefas valem o esforço. Um levantamento desses costuma depender de um especialista fazendo perguntas, uma a uma, até entender o processo, o problema e o objetivo.
+
+## Público
+
+Profissionais de qualquer área e equipes que estão começando a mapear onde a IA pode ajudar, sem conhecimento técnico prévio. Quem responde à entrevista só precisa descrever o próprio trabalho.
+
+## Por que usar um LLM
+
+- As respostas são texto livre. Identificar nelas o processo, o problema e o objetivo exige interpretação de linguagem, e não há regra fixa que cubra as formas como alguém descreve o próprio trabalho.
+- A pergunta seguinte depende do que a pessoa acabou de dizer. Um questionário fixo faria as mesmas perguntas para todos e não aprofundaria respostas vagas.
+- O relatório final é uma síntese em linguagem natural do que foi dito.
+
+O que pode ser resolvido com regra fixa ficou no Python: limites de perguntas, decisão de encerrar, validação do JSON, triagem de dados sensíveis, checkpoint e formatação.
+
 ## Como funciona
 
 1. A aplicação faz uma pergunta inicial e lê a resposta no terminal.
@@ -274,8 +292,17 @@ Marcos do projeto:
 | `p0-intermediario` | Responsabilidades separadas, erros tratados com mensagens compreensíveis e documentação de instalação, configuração e testes |
 | `p0-avancado` | Parâmetros ajustáveis pelo ambiente, registros de execução, versões documentadas, testes sem chamada real e validação em ambiente limpo |
 
-## Limitações
+## Limites do projeto
 
+- É uma aplicação de terminal para uma pessoa por vez. Não há interface web, banco de dados nem contas de usuário.
+- O relatório aponta oportunidades para discussão. Ele não avalia custo, viabilidade técnica ou retorno.
+- A entrevista é curta por decisão de projeto: até 6 perguntas principais e 4 esclarecimentos.
+- Só o Gemini é suportado.
+
+## Limitações conhecidas
+
+- A triagem trata como telefone qualquer número de oito dígitos e intervalos como "2024-2025", e pede reformulação.
+- Os esclarecimentos só são usados depois das 6 perguntas principais.
 - O conteúdo das perguntas e do relatório depende do modelo e pode variar entre execuções.
 - A cota gratuita da API pode ser atingida depois de várias execuções seguidas.
 - O relatório é exibido apenas no terminal.
