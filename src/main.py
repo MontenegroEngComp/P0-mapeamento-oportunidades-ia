@@ -1,4 +1,5 @@
 import os
+import unicodedata
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -219,6 +220,23 @@ def apresentar_relatorio(cliente, historico):
             "\nNão foi possível gerar o relatório."
         )
         return False
+
+
+def identificar_comando(texto):
+    texto = texto.strip().lower()
+
+    texto = unicodedata.normalize("NFD", texto)
+
+    texto = "".join(
+        caractere
+        for caractere in texto
+        if unicodedata.category(caractere) != "Mn"
+    )
+
+    if texto == "gerar relatorio":
+        return "gerar_relatorio"
+
+    return None
 
 
 def iniciar_entrevista():
