@@ -13,3 +13,6 @@ __pycache__/
 
 # Arquivos locais de desenvolvimento
 .vscode/
+
+# Checkpoints locais de desenvolvimento
+checkpoints/
