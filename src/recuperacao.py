@@ -3,6 +3,7 @@ import time
 from google.genai import errors
 
 from tratamento_erros import erro_de_rede
+from registro import registrar_evento
 
 
 def erro_temporario(erro):
@@ -32,6 +33,11 @@ def executar_com_tentativas(funcao, *args, **kwargs):
 
             if tentativa == max_tentativas:
                 raise
+
+            registrar_evento(
+                "nova_tentativa",
+                erro=type(erro).__name__
+            )
 
             print(
                 "\nFalha temporária na comunicação com a IA."
