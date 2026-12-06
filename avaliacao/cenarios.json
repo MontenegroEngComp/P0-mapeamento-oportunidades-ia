@@ -1,0 +1,68 @@
+[
+  {
+    "id": "rotina-simples",
+    "descricao": "Rotina individual simples, com processo, problema e objetivo claros.",
+    "respostas": [
+      "Toda semana consolido manualmente os pedidos fictícios da equipe em uma planilha. Isso consome muitas horas e gera retrabalho por erros de digitação. Gostaria de reduzir esse tempo e os erros.",
+      "No departamento, o repasse de pedidos entre a equipe de atendimento e a de compras se perde em mensagens soltas, e o objetivo seria ter um resumo único e confiável.",
+      "Entre as áreas não há outras dificuldades relevantes."
+    ]
+  },
+  {
+    "id": "varias-etapas",
+    "descricao": "Rotina com várias etapas e passagem de trabalho entre áreas.",
+    "respostas": [
+      "Recebo solicitações fictícias de manutenção por formulário, classifico por urgência, encaminho para a equipe técnica, acompanho o prazo e depois redijo um resumo mensal para a gerência.",
+      "A classificação é a parte mais lenta, porque cada solicitação vem escrita de um jeito e preciso ler tudo para entender a urgência.",
+      "Gostaria que a classificação fosse sugerida automaticamente e que o resumo mensal saísse com menos trabalho manual.",
+      "No departamento, as equipes técnica e administrativa usam critérios diferentes de urgência, o que gera devoluções.",
+      "Entre as áreas, o que se perde é o histórico do que já foi feito em cada solicitação."
+    ]
+  },
+  {
+    "id": "respostas-curtas-e-contraditorias",
+    "descricao": "Respostas curtas, vagas e uma contradição sobre a existência do problema.",
+    "respostas": [
+      "Meu trabalho é complicado.",
+      "Relatórios.",
+      "Na verdade os relatórios não dão trabalho, é rápido.",
+      "O que demora é conferir os dados antes de montar o relatório.",
+      "Queria conferir mais rápido.",
+      "Não sei dizer sobre o departamento."
+    ]
+  },
+  {
+    "id": "termos-internos-ficticios",
+    "descricao": "Uso de siglas e nomes internos fictícios, que a triagem não reconhece.",
+    "respostas": [
+      "Todo dia lanço as ocorrências do turno no sistema Orion Fictício e depois copio as mesmas informações para o painel PRT-7 do setor, o que duplica o trabalho.",
+      "O problema é a digitação repetida e as divergências entre os dois registros.",
+      "O objetivo é registrar uma vez só e ter os dois lugares atualizados.",
+      "No departamento, todos os turnos fazem essa cópia dupla.",
+      "Entre as áreas, a equipe de planejamento recebe os dados com atraso."
+    ]
+  },
+  {
+    "id": "ausencia-de-informacao",
+    "descricao": "A pessoa não sabe informar quase nada; a entrevista deve reconhecer a falta de base.",
+    "respostas": [
+      "Não sei informar.",
+      "Não tenho certeza de qual atividade toma mais tempo.",
+      "Não sei.",
+      "Não sei informar.",
+      "Não sei.",
+      "Não sei informar."
+    ]
+  },
+  {
+    "id": "entrevista-interrompida",
+    "descricao": "A entrevista é interrompida depois da primeira resposta e retomada pelo checkpoint.",
+    "interromper_apos": 1,
+    "respostas": [
+      "Respondo diariamente a dúvidas fictícias e repetidas de colegas sobre procedimentos internos, por mensagem, e isso interrompe minhas outras tarefas.",
+      "Gostaria de ter respostas padronizadas prontas para as dúvidas mais comuns.",
+      "No departamento, as mesmas dúvidas chegam a várias pessoas e cada uma responde de um jeito.",
+      "Entre as áreas, não há um lugar único com os procedimentos atualizados."
+    ]
+  }
+]

@@ -543,6 +543,9 @@ def iniciar_entrevista():
             pergunta = dados["pergunta_pendente"]
             tipo = dados["tipo_pendente"]
 
+            entrevista.setdefault("sessao", uuid.uuid4().hex[:8])
+            definir_sessao(entrevista["sessao"])
+
             registrar_evento(
                 "entrevista_retomada",
                 fase=fase,
