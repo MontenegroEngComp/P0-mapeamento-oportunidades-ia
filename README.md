@@ -2,7 +2,7 @@
 
 Projeto P0 do curso de IA do Instituto Hardware.
 
-Aplicação de terminal em Python que entrevista uma pessoa sobre a rotina de trabalho dela e gera um relatório com oportunidades de uso de inteligência artificial. As perguntas são adaptadas às respostas anteriores por um modelo de linguagem (Gemini). O Python controla o fluxo, os limites e as validações.
+Aplicação Python de terminal que usa o Gemini para conduzir uma entrevista sobre rotinas de trabalho e sintetizar oportunidades de aplicação de IA. As perguntas são adaptadas às respostas anteriores; o Python controla o fluxo, os limites e as validações. A entrevista gera um relatório e pode ser retomada a partir de um checkpoint.
 
 ## Como funciona
 
@@ -14,11 +14,15 @@ Aplicação de terminal em Python que entrevista uma pessoa sobre a rotina de tr
 
 O progresso é salvo em `checkpoints/entrevista.json` a cada passo. Se a execução for interrompida, a próxima execução oferece continuar de onde parou.
 
-## Requisitos
+## Ambiente
 
-- Python 3.12 (desenvolvido e testado com 3.12.10)
-- Uma chave de API do Gemini, criada no Google AI Studio
-- Bibliotecas listadas em `requirements.txt`: `google-genai` e `python-dotenv`
+| Item | Versão validada |
+|---|---|
+| Python | 3.12.10 |
+| `google-genai` | 3.7.0 |
+| `python-dotenv` | 1.2.4 |
+
+As dependências estão declaradas em `requirements.txt`, com as versões fixadas. Também é necessária uma chave de API do Gemini, criada no Google AI Studio.
 
 ## Instalação
 
@@ -58,13 +62,24 @@ A chave fica fora do código, em um arquivo `.env` que o Git ignora.
 
    ```
    GEMINI_API_KEY=sua-chave-aqui
-   GEMINI_MODELO=gemini-3.5-flash-lite
    ```
+
+As outras variáveis são opcionais e ajustam o comportamento do modelo sem alterar o código:
 
 | Variável | Obrigatória | Valor padrão | Para que serve |
 |---|---|---|---|
 | `GEMINI_API_KEY` | Sim | — | Chave de acesso ao Gemini |
 | `GEMINI_MODELO` | Não | `gemini-3.5-flash-lite` | Modelo usado na entrevista, na análise e no relatório |
+| `GEMINI_MAX_TOKENS` | Não | `8192` | Limite de tokens de cada resposta do modelo |
+| `GEMINI_TEMPERATURA` | Não | vazio | Número entre 0 e 2. Vazio mantém 0,3 nas perguntas e 0,2 na análise e no relatório |
+| `GEMINI_TIMEOUT_SEGUNDOS` | Não | `60` | Tempo máximo de espera por resposta |
+
+Um valor inválido é recusado ao iniciar, com uma mensagem que cita a variável. As variáveis também podem ser definidas no terminal, só para uma execução:
+
+```powershell
+$env:GEMINI_MAX_TOKENS = "4096"
+python src/main.py
+```
 
 Nunca envie o `.env` para o repositório nem cole a chave em mensagens, capturas de tela ou vídeos.
 
@@ -81,6 +96,9 @@ Durante a entrevista:
 - Responda em termos genéricos, sem nomes de pessoas, clientes ou sistemas.
 - Digite `gerar relatório` para pedir o relatório antes do fim. Ele só é gerado se as informações já forem suficientes.
 - Pressione `Ctrl + C` para interromper. O progresso fica salvo.
+- Para retomar, execute o mesmo comando e responda `s` à pergunta `Deseja continuar de onde parou? (s/n)`.
+
+O relatório é exibido no terminal ao final da entrevista.
 
 ## Exemplo de entrada e saída
 
@@ -161,6 +179,7 @@ Em todos os casos a aplicação mostra uma mensagem compreensível e encerra de 
 | Entrada vazia | `A resposta não pode estar vazia. Tente novamente.` |
 | Chave ausente | `A chave de acesso não foi configurada. Copie .env.example para .env e preencha GEMINI_API_KEY.` |
 | Chave inválida | `Falha de autenticação. Verifique a API key.` |
+| Configuração inválida | `GEMINI_MAX_TOKENS deve ser um número inteiro maior que zero.` (ou a variável correspondente) |
 | Modelo configurado inexistente | `O modelo solicitado não foi encontrado. Verifique GEMINI_MODELO.` |
 | Limite de uso atingido | `Limite de uso da API atingido. Tente novamente quando a quota estiver disponível.` |
 | Serviço indisponível | `O serviço de IA está indisponível. Tente novamente mais tarde.` |
@@ -180,7 +199,8 @@ Não precisam de chave nem de internet. O modelo é substituído por respostas e
 
 | Comando | O que verifica |
 |---|---|
-| `python src/teste_fluxo_simulado.py` | Fluxo completo com cliente simulado: entrada vazia, fluxo normal, chave ausente, chave inválida, modelo inexistente, serviço indisponível, falha de comunicação, tempo limite, resposta vazia e formato inesperado |
+| `python src/teste_fluxo_simulado.py` | Fluxo completo com cliente simulado: entrada vazia, fluxo normal, chave ausente, chave inválida, modelo inexistente, serviço indisponível, falha de comunicação, tempo limite, resposta vazia, formato inesperado, configuração inválida, parâmetros na solicitação, triagem e registros |
+| `python src/teste_configuracao.py` | Valores padrão, valores ajustados pelo ambiente e configurações recusadas |
 | `python src/teste_privacidade.py` | Triagem de e-mail, telefone, CPF, endereço de site, credencial e valor monetário |
 | `python src/teste_revisao_relatorio.py` | Triagem do relatório antes da exibição |
 | `python src/teste_decisao.py` | Decisão entre continuar, esclarecer e encerrar |
@@ -216,6 +236,22 @@ Fazem chamadas ao Gemini. Precisam do `.env` configurado e consomem a cota da ch
 | Tratamento da resposta | Validações em `src/analise.py` e `src/relatorio.py`; `src/decisao.py`; `src/tratamento_erros.py`; `src/recuperacao.py` |
 | Apresentação do resultado | `src/formatacao.py` e `apresentar_relatorio` em `src/main.py` |
 | Persistência e retomada | `src/checkpoint.py` |
+| Registros de execução | `src/registro.py` |
+
+## Registros de execução
+
+Cada execução acrescenta eventos ao arquivo `logs/execucao.log`, que fica fora do Git. Exemplo:
+
+```text
+2026-12-06 19:31:08,665 INFO inicio modelo=gemini-3.5-flash-lite max_tokens=4096 temperatura=None timeout_segundos=60
+2026-12-06 19:31:08,681 INFO resposta_registrada tipo=principal principais=1 esclarecimentos=0
+2026-12-06 19:31:09,851 INFO analise_concluida decisao=continuar
+2026-12-06 19:31:10,483 INFO pergunta_gerada tipo=principal
+2026-12-06 19:31:11,430 INFO entrevista_finalizada status=concluida principais=2 esclarecimentos=0
+2026-12-06 19:31:13,106 INFO relatorio_apresentado oportunidades=2
+```
+
+Os registros guardam o tipo do evento, contadores, a decisão tomada, as categorias detectadas pela triagem e, nas falhas, a etapa, o tipo do erro e o código de resposta. Eles não guardam a chave, as perguntas, as respostas nem o conteúdo do relatório.
 
 ## Confidencialidade
 
@@ -224,6 +260,18 @@ Fazem chamadas ao Gemini. Precisam do `.env` configurado e consomem a cota da ch
 - O relatório passa pela mesma triagem antes de ser exibido.
 - A triagem não reconhece nomes de pessoas, clientes ou sistemas, CPF sem pontuação nem segredos sem rótulo. Por isso o relatório termina com um checklist que deve ser conferido por quem o gerou.
 - A pasta `checkpoints/` fica fora do Git.
+
+## Evidências
+
+O arquivo [RELATORIO_EXECUCAO.md](RELATORIO_EXECUCAO.md) registra os cenários executados, os resultados observados e a validação em ambiente limpo.
+
+Marcos do projeto:
+
+| Marco | O que demonstra |
+|---|---|
+| `p0-basico` | Entrevista no terminal com perguntas geradas pelo Gemini, chave fora do código e dependências declaradas |
+| `p0-intermediario` | Responsabilidades separadas, erros tratados com mensagens compreensíveis e documentação de instalação, configuração e testes |
+| `p0-avancado` | Parâmetros ajustáveis pelo ambiente, registros de execução, versões documentadas, testes sem chamada real e validação em ambiente limpo |
 
 ## Limitações
 
