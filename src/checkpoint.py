@@ -7,9 +7,41 @@ PASTA_PROJETO = Path(__file__).resolve().parent.parent
 ARQUIVO_CHECKPOINT = PASTA_PROJETO / "checkpoints" / "entrevista.json"
 
 
-def salvar_checkpoint(entrevista, pergunta_pendente, tipo_pendente):
+def salvar_checkpoint(
+    entrevista,
+    pergunta_pendente=None,
+    tipo_pendente=None,
+    fase="aguardando_resposta"
+):
+    fases_validas = {
+        "aguardando_resposta",
+        "processando_resposta",
+        "gerando_relatorio"
+    }
+
+    if fase not in fases_validas:
+        raise ValueError("Fase de checkpoint inválida.")
+
+    if fase == "aguardando_resposta":
+        if (
+            not isinstance(pergunta_pendente, str)
+            or not pergunta_pendente.strip()
+        ):
+            raise ValueError("Pergunta pendente inválida.")
+
+        if tipo_pendente not in {
+            "principal",
+            "esclarecimento"
+        }:
+            raise ValueError("Tipo de pergunta inválido.")
+
+    else:
+        pergunta_pendente = None
+        tipo_pendente = None
+
     dados = {
-        "versao": 1,
+        "versao": 2,
+        "fase": fase,
         "entrevista": entrevista,
         "pergunta_pendente": pergunta_pendente,
         "tipo_pendente": tipo_pendente
@@ -56,7 +88,7 @@ def carregar_checkpoint():
     ) as arquivo:
         dados = json.load(arquivo)
 
-    if dados.get("versao") != 1:
+    if dados.get("versao") != 2:
         raise ValueError("Versão de checkpoint incompatível.")
 
     entrevista = dados.get("entrevista")
@@ -97,15 +129,6 @@ def carregar_checkpoint():
     }:
         raise ValueError("Status inválido.")
 
-    pergunta = dados.get("pergunta_pendente")
-    tipo = dados.get("tipo_pendente")
-
-    if not isinstance(pergunta, str) or not pergunta.strip():
-        raise ValueError("Pergunta pendente inválida.")
-
-    if tipo not in {"principal", "esclarecimento"}:
-        raise ValueError("Tipo de pergunta inválido.")
-
     if sum(
         1 for item in entrevista["historico"]
         if isinstance(item, dict) and item.get("tipo") == "principal"
@@ -127,14 +150,55 @@ def carregar_checkpoint():
         ):
             raise ValueError("Interação inválida no histórico.")
 
-    if entrevista["status"] != "em_andamento":
-        raise ValueError("A entrevista salva não está em andamento.")
+    fase = dados.get("fase")
+    pergunta = dados.get("pergunta_pendente")
+    tipo = dados.get("tipo_pendente")
 
-    if tipo == "principal" and principais >= 6:
-        raise ValueError("Limite de perguntas principais atingido.")
+    fases_validas = {
+        "aguardando_resposta",
+        "processando_resposta",
+        "gerando_relatorio"
+    }
 
-    if tipo == "esclarecimento" and esclarecimentos >= 4:
-        raise ValueError("Limite de esclarecimentos atingido.")
+    if fase not in fases_validas:
+        raise ValueError("Fase desconhecida.")
+
+    if fase == "aguardando_resposta":
+
+        if entrevista["status"] != "em_andamento":
+            raise ValueError("Estado incompatível.")
+
+        if not isinstance(pergunta, str) or not pergunta.strip():
+            raise ValueError("Pergunta pendente inválida.")
+
+        if tipo not in {"principal", "esclarecimento"}:
+            raise ValueError("Tipo pendente inválido.")
+
+        if tipo == "principal" and principais >= 6:
+            raise ValueError("Limite principal atingido.")
+
+        if tipo == "esclarecimento" and esclarecimentos >= 4:
+            raise ValueError("Limite de esclarecimentos atingido.")
+
+    else:
+        if pergunta is not None or tipo is not None:
+            raise ValueError("Estado intermediário inválido.")
+
+    if fase == "processando_resposta":
+
+        if entrevista["status"] != "em_andamento":
+            raise ValueError("Estado incompatível.")
+
+        if not entrevista["historico"]:
+            raise ValueError("Não há resposta para processar.")
+
+    if fase == "gerando_relatorio":
+
+        if entrevista["status"] not in {
+            "concluida",
+            "incompleta"
+        }:
+            raise ValueError("Relatório não autorizado.")
 
     return dados
 
