@@ -11,6 +11,7 @@ def formatar_relatorio(relatorio):
             "Nenhuma oportunidade suficientemente "
             "fundamentada foi identificada."
         )
+        linhas.append("")
 
     for numero, oportunidade in enumerate(
         oportunidades, start=1
