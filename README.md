@@ -115,8 +115,21 @@ Durante a entrevista:
 - Digite `gerar relatório` para pedir o relatório antes do fim. Ele só é gerado se as informações já forem suficientes.
 - Pressione `Ctrl + C` para interromper. O progresso fica salvo.
 - Para retomar, execute o mesmo comando e responda `s` à pergunta `Deseja continuar de onde parou? (s/n)`.
+- Digite `ajuda` para ver os comandos, `corrigir` para refazer a resposta anterior e `pular` quando não souber informar.
 
-O relatório é exibido no terminal ao final da entrevista.
+O relatório é exibido no terminal ao final da entrevista. Se você o aprovar, ele é gravado em `relatorios/` em Markdown e em JSON.
+
+Outros comandos:
+
+```powershell
+python src/main.py --verificar
+python src/main.py --versao
+python src/main.py --excluir-dados
+```
+
+## Versão para uso na empresa
+
+Esta branch evolui a versão entregue no curso para uso no trabalho: aprovação e exportação do relatório, pasta de dados configurável (`PASTA_DADOS`), verificação da instalação, exclusão dos dados locais e avaliação com cenários sintéticos. A documentação está em [docs/empresarial/](docs/empresarial/README.md).
 
 ## Exemplo de entrada e saída
 
@@ -262,12 +275,12 @@ Fazem chamadas ao Gemini. Precisam do `.env` configurado e consomem a cota da ch
 Cada execução acrescenta eventos ao arquivo `logs/execucao.log`, que fica fora do Git. Exemplo:
 
 ```text
-2026-12-06 19:31:08,665 INFO inicio modelo=gemini-3.5-flash-lite max_tokens=4096 temperatura=None timeout_segundos=60
-2026-12-06 19:31:08,681 INFO resposta_registrada tipo=principal principais=1 esclarecimentos=0
-2026-12-06 19:31:09,851 INFO analise_concluida decisao=continuar
-2026-12-06 19:31:10,483 INFO pergunta_gerada tipo=principal
-2026-12-06 19:31:11,430 INFO entrevista_finalizada status=concluida principais=2 esclarecimentos=0
-2026-12-06 19:31:13,106 INFO relatorio_apresentado oportunidades=2
+2026-12-06 19:31:08,665 INFO inicio sessao=- aplicacao=1.1.0 prompts=2026-12-06 modelo=gemini-3.5-flash-lite max_tokens=4096 temperatura=None timeout_segundos=60
+2026-12-06 19:31:08,681 INFO resposta_registrada sessao=9a89577e tipo=principal principais=1 esclarecimentos=0
+2026-12-06 19:31:09,851 INFO analise_concluida sessao=9a89577e decisao=continuar
+2026-12-06 19:31:10,483 INFO pergunta_gerada sessao=9a89577e tipo=principal
+2026-12-06 19:31:11,430 INFO entrevista_finalizada sessao=9a89577e status=concluida principais=2 esclarecimentos=0
+2026-12-06 19:31:13,106 INFO relatorio_apresentado sessao=9a89577e oportunidades=2
 ```
 
 Os registros guardam o tipo do evento, contadores, a decisão tomada, as categorias detectadas pela triagem e, nas falhas, a etapa, o tipo do erro e o código de resposta. Eles não guardam a chave, as perguntas, as respostas nem o conteúdo do relatório.
