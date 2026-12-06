@@ -8,6 +8,8 @@ from analise import analisar_entrevista
 from decisao import decidir_proxima_acao, nivel_resolvido
 from relatorio import gerar_relatorio
 from formatacao import formatar_relatorio
+from recuperacao import executar_com_tentativas
+from tratamento_erros import classificar_erro
 
 entrevista = {
     "perguntas_principais": 0,
@@ -207,7 +209,11 @@ def apresentar_relatorio(cliente, historico):
     print("\n=== GERANDO RELATÓRIO ===")
 
     try:
-        relatorio = gerar_relatorio(cliente, historico)
+        relatorio = executar_com_tentativas(
+            gerar_relatorio,
+            cliente,
+            historico
+        )
 
         texto = formatar_relatorio(relatorio)
 
@@ -288,7 +294,8 @@ def iniciar_entrevista():
                 continue
 
             try:
-                analise = analisar_entrevista(
+                analise = executar_com_tentativas(
+                    analisar_entrevista,
                     cliente,
                     entrevista["historico"]
                 )
@@ -352,7 +359,8 @@ def iniciar_entrevista():
         )
 
         try:
-            analise = analisar_entrevista(
+            analise = executar_com_tentativas(
+                analisar_entrevista,
                 cliente,
                 entrevista["historico"]
             )
@@ -396,7 +404,8 @@ def iniciar_entrevista():
             break
 
         try:
-            pergunta = gerar_pergunta(
+            pergunta = executar_com_tentativas(
+                gerar_pergunta,
                 cliente,
                 entrevista["historico"],
                 completar_lacunas(analise)
