@@ -47,8 +47,8 @@ As dependências estão declaradas em `requirements.txt`, com as versões fixada
 No Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/MontenegroEngComp/Instituto-Hardware.git
-cd Instituto-Hardware
+git clone https://github.com/MontenegroEngComp/P0-mapeamento-oportunidades-ia.git
+cd P0-mapeamento-oportunidades-ia
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
@@ -57,8 +57,8 @@ python -m pip install -r requirements.txt
 No Linux ou macOS:
 
 ```bash
-git clone https://github.com/MontenegroEngComp/Instituto-Hardware.git
-cd Instituto-Hardware
+git clone https://github.com/MontenegroEngComp/P0-mapeamento-oportunidades-ia.git
+cd P0-mapeamento-oportunidades-ia
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt

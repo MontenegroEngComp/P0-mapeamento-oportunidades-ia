@@ -1,7 +1,7 @@
 # Relatório de execução — P0
 
 Projeto: Mapeamento Inteligente de Oportunidades de IA
-Repositório: https://github.com/MontenegroEngComp/Instituto-Hardware
+Repositório: https://github.com/MontenegroEngComp/P0-mapeamento-oportunidades-ia
 Verificações feitas em 06/12/2026, no Windows 11 Pro, com Python 3.12.10, `google-genai` 3.7.0 e `python-dotenv` 1.2.4. Todos os dados usados são fictícios.
 
 ## Evolução por nível
